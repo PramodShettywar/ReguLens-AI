@@ -1,0 +1,18 @@
+HYPOTHETICAL SAMPLE - NOT A REAL BANK POLICY
+Example Bank: Customer Protection and Grievance Policy (invented for demonstrating ReguLens AI)
+
+1. UNAUTHORISED ELECTRONIC TRANSACTIONS
+
+1.1 A customer shall have zero liability for a third party breach if the customer notifies the bank within three working days of receiving the communication about the unauthorised transaction.
+1.2 On being notified by the customer, the bank shall credit the amount of the unauthorised electronic transaction to the customer's account within 20 working days.
+1.3 The bank shall resolve the complaint and establish the liability of the customer within 60 days from the date of receipt of the complaint.
+1.4 The burden of proving customer liability in unauthorised electronic banking transactions shall lie on the bank.
+
+2. INTERNAL OMBUDSMAN
+
+2.1 The tenure of the Internal Ombudsman shall be a fixed term of not less than two years.
+2.2 The bank shall communicate the final decision to the complainant within 45 days from the date of receipt of the complaint by the bank.
+
+3. WORKPLACE
+
+3.1 The cafeteria shall publish its weekly lunch menu every Monday morning.

@@ -287,3 +287,21 @@ def test_list_stays_with_its_lead_in():
         "29. Next",
     ]
     assert join_lists(lines) == ["\n".join(lines[:3]), "29. Next"]
+
+
+def test_tiered_limits_are_compared_with_their_own_tier():
+    from app.services.gap import COMPLIANT, GAP, REVIEW, compare_quantities
+
+    rule = (
+        "update at least once in every two years for high-risk customers, once in every eight years "
+        "for medium risk customers and once in every 10 years for low-risk customers"
+    )
+
+    def label(policy):
+        return compare_quantities(policy, rule)[0]
+
+    assert label("update once in every three years for high-risk customers") == GAP
+    # Eight years appears in the rule, but for another tier: it must not pass as compliant.
+    assert label("update once in every eight years for high-risk customers") == GAP
+    assert label("update once in every eight years for medium-risk customers") == COMPLIANT
+    assert label("update once in every eight years") == REVIEW

@@ -1,0 +1,26 @@
+# Expected classification of each statement in the hypothetical sample policies, written by
+# reading the cited RBI provision. A statement is matched by the phrase in `contains`.
+# compliant = Potentially compliant, gap = Potential gap, review = Needs human review,
+# none = Insufficient evidence. `accept` lists every label a careful reader could defend.
+policies:
+  - file: hypothetical_kyc_policy.txt
+    statements:
+      - {contains: every three years for high-risk, accept: [gap], why: "KYC Directions 2025, para 42(1): two years"}
+      - {contains: every eight years for medium-risk, accept: [compliant, review], why: "para 42(1): eight years"}
+      - {contains: three advance intimations, accept: [compliant, review], why: "para 42(7): at least three"}
+      - {contains: three years after the business relationship, accept: [gap], why: "para 50(2): five years"}
+      - {contains: five years from the date of transaction, accept: [compliant], why: "para 50(1): five years"}
+      - {contains: Registry within 30 days, accept: [gap], why: "para 65(2): 10 days"}
+      - {contains: may identify the beneficial owner, accept: [gap, review], why: "identification is mandatory"}
+      - {contains: anonymous or fictitious, accept: [compliant, review], why: "anonymous accounts are prohibited"}
+      - {contains: concurrent audit, accept: [compliant, review], why: "V-CIP accounts need concurrent audit"}
+      - {contains: parking, accept: [none], why: "outside banking regulation"}
+  - file: hypothetical_customer_protection_policy.txt
+    statements:
+      - {contains: zero liability, accept: [compliant, review], why: "2017 circular, para 6(ii): three working days"}
+      - {contains: within 20 working days, accept: [gap], why: "2017 circular, para 9: 10 working days"}
+      - {contains: within 60 days, accept: [compliant], why: "2017 circular, para 10: not exceeding 90 days"}
+      - {contains: burden of proving, accept: [compliant, review], why: "2017 circular, para 12"}
+      - {contains: not less than two years, accept: [gap], why: "Internal Ombudsman Directions 2026, para 8(4): three years"}
+      - {contains: within 45 days, accept: [gap], why: "Internal Ombudsman Directions 2026, para 14(9): 30 days"}
+      - {contains: cafeteria, accept: [none], why: "outside banking regulation"}

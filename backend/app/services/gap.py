@@ -10,10 +10,10 @@ import numpy as np
 
 from ..ingestion.chunker import split_sentences
 from ..ingestion.extract import CLAUSE_RE
-from ..retrieval.models import get_embedder
+from ..retrieval.models import get_embedder, tokenize
 from ..security import looks_like_injection
 from .change import MANDATORY, PERMISSIVE, PROHIBITION
-from .quantities import quantities
+from .quantities import NUMBER_WORDS, quantities
 
 COMPLIANT = "Potentially compliant"
 GAP = "Potential gap"
@@ -66,6 +66,21 @@ def policy_statements(blocks: list[dict[str, Any]]) -> tuple[list[Statement], li
 
 
 # ------------------------------------------------------------------ comparison rules
+def matching_tier(policy: str, rule: str, kind: str) -> str:
+    """The part of a multi-figure rule about the policy's own case, or "" when unclear."""
+    parts = [
+        p for p in re.split(r"[,;:|\n]|\band\b|\bor\b", rule) if any(q.kind == kind for q in quantities(p))
+    ]
+    ours = set(tokenize(policy.replace("-", " ")))  # "medium-risk" and "medium risk" are the same
+    tokens = [set(tokenize(p.replace("-", " "))) for p in parts]
+    common = set.intersection(*tokens) if tokens else set()
+    # Figures and shared words cannot tell the tiers apart, so they do not count.
+    ignore = common | {t for t in ours if t.isdigit() or t in NUMBER_WORDS}
+    scores = [len((t - ignore) & ours) for t in tokens]
+    best = max(scores, default=0)
+    return parts[scores.index(best)] if best and scores.count(best) == 1 else ""
+
+
 def compare_quantities(policy: str, rule: str) -> tuple[str, str] | None:
     """Compare a single like-for-like figure; None when the pairing would be a guess."""
     for kind in ("time", "percent", "money"):
@@ -73,9 +88,12 @@ def compare_quantities(policy: str, rule: str) -> tuple[str, str] | None:
         theirs = [q for q in quantities(rule) if q.kind == kind]
         if not ours or not theirs:
             continue
-        if {q.value for q in ours} <= {q.value for q in theirs}:
+        if len({q.value for q in ours}) == 1 and len({q.value for q in theirs}) > 1:
+            # "two years for high-risk, eight for medium-risk": use only the matching tier.
+            theirs = [q for q in quantities(matching_tier(policy, rule, kind)) if q.kind == kind]
+        if theirs and {q.value for q in ours} == {q.value for q in theirs}:
             return COMPLIANT, f"Both texts state the same figure ({ours[0].label})."
-        if len({q.value for q in ours}) > 1 or len({q.value for q in theirs}) > 1:
+        if len({q.value for q in ours}) > 1 or len({q.value for q in theirs}) != 1:
             return REVIEW, "The texts contain several different figures that need manual mapping."
         p, r = ours[0], theirs[0]
         bound = r.bound if r.bound != "exact" else p.bound

@@ -89,7 +89,7 @@ def chunk_blocks(blocks: list[Block]) -> list[ChunkData]:
         label = " > ".join(p for p in (chapter, section) if p)
         starts = [b.page for _, b in pending if b.page is not None]
         ends = [b.page_end or b.page for _, b in pending if b.page is not None]
-        first = clause_label(pending[0][0])
+        first = clause_label(pending[0][0]) if pending[0][1].kind != "table" else None
         chunks.append(
             ChunkData(
                 "\n".join(t for t, _ in pending),
@@ -113,7 +113,7 @@ def chunk_blocks(blocks: list[Block]) -> list[ChunkData]:
                 major = label
             continue
         for piece in _pieces(block):
-            label = clause_label(piece)
+            label = clause_label(piece) if block.kind != "table" else None  # rows are not clauses
             size = sum(len(t.split()) for t, _ in pending)
             new_major = bool(label and label[0].isdigit())
             if pending and (

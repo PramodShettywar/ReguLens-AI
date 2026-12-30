@@ -17,6 +17,7 @@ from ..ingestion.extract import CLAUSE_RE
 from ..models import Document
 from ..retrieval.models import get_embedder, tokenize
 from ..taxonomy import impacted_functions
+from .quantities import quantities
 from .verify import numbers
 
 MATCH_THRESHOLD = 0.62
@@ -115,16 +116,25 @@ def word_diff(old: str, new: str) -> list[dict[str, str]]:
     return ops
 
 
+LIMIT = "Limit changed"
+
+
 def _signals(old: str, new: str) -> list[str]:
     """Mechanical indicators that an edit may alter a requirement."""
     out = []
     old = CLAUSE_RE.sub("", old, count=1)
     new = CLAUSE_RE.sub("", new, count=1)
     removed, added = numbers(old) - numbers(new), numbers(new) - numbers(old)
+    # Limits (time, percent, money) matter; other numbers are often statute years or cross-references.
+    was = {(q.kind, q.value): q.label for q in quantities(old)}
+    now = {(q.kind, q.value): q.label for q in quantities(new)}
+    if limits_changed := was.keys() != now.keys():
+        removed = {was[k] for k in was.keys() - now.keys()}
+        added = {now[k] for k in now.keys() - was.keys()}
     if old and new and (removed or added):
         before = ", ".join(sorted(removed)) or "none"
         after = ", ".join(sorted(added)) or "none"
-        out.append(f"Figures changed (removed: {before}; added: {after})")
+        out.append(f"{LIMIT if limits_changed else 'Numbers changed'} (removed: {before}; added: {after})")
     if old and new:
         if not MANDATORY.search(old) and MANDATORY.search(new):
             out.append("Mandatory wording introduced")
@@ -207,10 +217,12 @@ def compare(old_doc: Document, new_doc: Document) -> dict[str, Any]:
 
 
 def materiality(change: dict[str, Any]) -> float:
-    """Ranking only: figures and obligation shifts first, then longer provisions."""
+    """Ranking only: limits and obligation shifts first, then longer provisions."""
     text = (change["new"] or change["old"])["text"]
     weight = {"modified": 1.0, "added": 0.8, "deleted": 0.8}[change["type"]]
-    return weight + 1.5 * len(change["signals"]) + min(len(text.split()), 80) / 160
+    signals = [s for s in change["signals"] if not s.startswith("Numbers changed")]
+    weight += 2.0 * any(s.startswith(LIMIT) for s in signals)
+    return weight + 1.5 * len(signals) + min(len(text.split()), 80) / 160
 
 
 def doc_ref(doc: Document) -> dict[str, Any]:

@@ -242,12 +242,30 @@ def research(state: State, runtime: Runtime[Context]) -> dict[str, Any]:
     }
 
 
+def join_lists(lines: list[str], max_words: int = 110) -> list[str]:
+    """Keep "the following conditions:" together with the list it introduces."""
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        unit = lines[i]
+        i += 1
+        if unit.rstrip().endswith((":", ":-", ": -")):
+            unit = unit.rstrip(" -")
+            while i < len(lines) and len(f"{unit} {lines[i]}".split()) <= max_words:
+                if re.match(r"\d+\.\s", lines[i]):  # the next numbered clause starts here
+                    break
+                unit += "\n" + lines[i]
+                i += 1
+        out.append(unit)
+    return out
+
+
 def extract_claims(question: str, evidence: list[dict[str, Any]], limit: int = 4) -> list[dict[str, Any]]:
     """No-LLM path: select the provisions closest to the question, quoted verbatim."""
     rows: list[tuple[dict[str, Any], str]] = []
     for item in evidence:
-        for line in item["text"].split("\n"):
-            for sentence in split_sentences(line):
+        for line in join_lists(item["text"].split("\n")):
+            for sentence in [line] if ":\n" in line else split_sentences(line):
                 if 6 <= len(sentence.split()) <= 120 and not sentence.endswith("?"):
                     rows.append((item, sentence))
     if not rows:

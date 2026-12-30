@@ -9,36 +9,7 @@ import numpy as np
 
 from ..ingestion.extract import CLAUSE_RE
 from ..retrieval.models import get_embedder, tokenize
-from .quantities import quantities
-
-_WORD_NUMBERS = {
-    w: str(i)
-    for i, w in enumerate(
-        [
-            "zero",
-            "one",
-            "two",
-            "three",
-            "four",
-            "five",
-            "six",
-            "seven",
-            "eight",
-            "nine",
-            "ten",
-            "eleven",
-            "twelve",
-            "thirteen",
-            "fourteen",
-            "fifteen",
-            "sixteen",
-            "seventeen",
-            "eighteen",
-            "nineteen",
-            "twenty",
-        ]
-    )
-} | {"thirty": "30", "forty": "40", "forty-five": "45", "fifty": "50", "sixty": "60", "ninety": "90"}
+from .quantities import NUMBER_WORDS, quantities
 
 _NEGATION = re.compile(r"\b(not|no|never|without|prohibit\w*|cannot|neither|nor)\b", re.I)
 
@@ -47,8 +18,8 @@ def numbers(text: str) -> set[str]:
     """Numeric facts in canonical form: digits without separators, number words as digits."""
     found = {n.replace(",", "").rstrip(".") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
     for word in re.findall(r"[a-z]+(?:-[a-z]+)?", text.lower()):
-        if word in _WORD_NUMBERS and word not in {"one", "zero"}:  # "one" is usually a pronoun
-            found.add(_WORD_NUMBERS[word])
+        if word in NUMBER_WORDS and word not in {"one", "zero"}:  # "one" is usually a pronoun
+            found.add(str(NUMBER_WORDS[word]))
     return found
 
 

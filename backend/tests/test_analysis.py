@@ -263,3 +263,27 @@ def test_compliance_flow(corpus):
     assert len(out["security_flags"]) == 1
     cited = {c for f in out["findings"] for c in f["citations"]}
     assert cited == {c["id"] for c in out["citations"]}
+
+
+def test_money_in_words_equals_money_in_digits():
+    from app.services.change import _signals
+    from app.services.quantities import quantities
+
+    assert quantities("rupees fifty thousand")[0].value == quantities("₹50,000,")[0].value == 50_000
+    assert quantities("Rs. 2 lakh")[0].value == quantities("₹2,00,000")[0].value
+    assert quantities("forty-five days")[0].value == 45
+    assert quantities("twenty-four months")[0].value == quantities("24 months")[0].value
+    assert not any(s.startswith("Limit") for s in _signals("above rupees fifty thousand", "above ₹50,000"))
+    assert any(s.startswith("Limit") for s in _signals("within 30 days", "within 20 days"))
+
+
+def test_list_stays_with_its_lead_in():
+    from app.agents.nodes import join_lists
+
+    lines = [
+        "28. The account has the following limits:",
+        "(1) credits below X;",
+        "(2) balance below Y.",
+        "29. Next",
+    ]
+    assert join_lists(lines) == ["\n".join(lines[:3]), "29. Next"]

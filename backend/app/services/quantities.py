@@ -5,17 +5,45 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-_NUM_WORDS = {
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
-    "nine": 9, "ten": 10, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "sixty": 60,
-    "ninety": 90,
-}  # fmt: skip
+_ONES = [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+]
+_TENS = {
+    w: 10 * i
+    for i, w in enumerate(["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], 2)
+}
+NUMBER_WORDS = (
+    {w: i for i, w in enumerate(_ONES)}
+    | _TENS
+    | {f"{t}-{o}": n + i for t, n in _TENS.items() for i, o in enumerate(_ONES[1:10], 1)}
+    | {"hundred": 100}
+)
+_MULTIPLE = {"thousand": 1e3, "lakh": 1e5, "crore": 1e7}
 _TIME = {"hour": 1 / 24, "day": 1, "week": 7, "month": 30, "year": 365}
 _QTY = re.compile(
     r"(?P<money>(?:₹|rs\.?|inr|rupees)\s*)?"
-    rf"(?P<num>\d[\d,]*(?:\.\d+)?|\b(?:{'|'.join(_NUM_WORDS)})\b)"
+    rf"(?P<num>\d[\d,]*(?:\.\d+)?|\b(?:{'|'.join(sorted(NUMBER_WORDS, key=len, reverse=True))})\b)"
     r"(?:\s*\(\s*\w+\s*\))?\s*"
-    r"(?P<unit>per\s?cent|percent|%|lakh|crore|(?:working |business |calendar )?(?:hour|day|week|month|year)s?)?",
+    r"(?P<unit>per\s?cent|percent|%|thousand|lakhs?|crores?|(?:working |business |calendar )?(?:hour|day|week|month|year)s?)?",
     re.I,
 )
 _LOWER = re.compile(
@@ -43,18 +71,18 @@ def quantities(text: str) -> list[Quantity]:
     for m in _QTY.finditer(text):
         unit = (m["unit"] or "").lower().replace(" ", "")
         raw = m["num"].lower().replace(",", "")
-        value = float(_NUM_WORDS.get(raw, 0) or 0) if raw.isalpha() else float(raw)
+        value = float(NUMBER_WORDS.get(raw, 0)) if raw[0].isalpha() else float(raw)
         unit = re.sub(r"^(working|business|calendar)", "", unit)
         base = unit.rstrip("s")
         if base in _TIME:
             kind, value = "time", value * _TIME[base]
         elif base in {"%", "percent"}:
             kind = "percent"
-        elif m["money"] or base in {"lakh", "crore"}:
-            kind, value = "money", value * {"lakh": 1e5, "crore": 1e7}.get(base, 1)
+        elif m["money"] or base in _MULTIPLE and base != "thousand":
+            kind, value = "money", value * _MULTIPLE.get(base, 1)
         else:
             continue
         before = text[max(0, m.start() - 45) : m.start()]
         bound = "upper" if _UPPER.search(before) else "lower" if _LOWER.search(before) else "exact"
-        out.append(Quantity(kind, value, bound, m.group(0).strip()))
+        out.append(Quantity(kind, value, bound, m.group(0).strip(" ,")))
     return out

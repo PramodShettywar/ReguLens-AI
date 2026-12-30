@@ -1,0 +1,60 @@
+# Curated official sources. Titles, dates and reference numbers are read from RBI's own
+# pages at ingestion time. `family` groups versions of the same regulation: a later
+# document in a family replaces the earlier one. Repealed or withdrawn status is
+# read from the notice RBI prints on the page. `date` is only a fallback.
+sources:
+  # --- KYC and AML
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566", family: kyc, doc_type: Master Direction, category: KYC & AML, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141", family: kyc, doc_type: Master Direction, category: KYC & AML, applies_to: Commercial banks}
+
+  # --- Customer protection and grievance redress
+  - {url: "https://rbidocs.rbi.org.in/rdocs/content/pdfs/SCHEME16012026_A.pdf", family: ombudsman-scheme, doc_type: Scheme, category: Customer Protection, title: "Reserve Bank - Integrated Ombudsman Scheme, 2026", applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=153", family: faq-ombudsman, doc_type: FAQ, category: Customer Protection, prefer: html}
+  - {url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=52549", family: pr-ombudsman-2021, doc_type: Press Release, category: Customer Protection, note: "Launch of the 2021 scheme, replaced by the 2026 scheme"}
+  - {url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62052", family: pr-ombudsman-2026, doc_type: Press Release, category: Customer Protection}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12586", family: internal-ombudsman, doc_type: Master Direction, category: Customer Protection, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13271", family: internal-ombudsman, doc_type: Master Direction, category: Customer Protection, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140", family: responsible-conduct, doc_type: Master Direction, category: Customer Protection, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11040&Mode=0", family: limited-liability, doc_type: Circular, category: Customer Protection, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12146&Mode=0", family: lockers, doc_type: Circular, category: Customer Protection, applies_to: Banks}
+
+  # --- Digital and responsible lending
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12382&Mode=0", family: digital-lending, doc_type: Circular, category: Digital Lending, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848", family: digital-lending, doc_type: Master Direction, category: Digital Lending, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156", family: credit-facilities, doc_type: Master Direction, category: Credit & Lending, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0", family: key-facts-statement, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12527&Mode=0", family: penal-charges, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12535&Mode=0", family: property-documents, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10295", family: interest-advances, doc_type: Master Direction, category: Credit & Lending, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13149", family: interest-advances, doc_type: Master Direction, category: Credit & Lending, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12713", family: wilful-defaulters, doc_type: Master Direction, category: Credit & Lending, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13144", family: wilful-defaulters, doc_type: Master Direction, category: Credit & Lending, applies_to: Commercial banks}
+
+  # --- Deposits
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10296", family: interest-deposits, doc_type: Master Direction, category: Deposits & Accounts, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13157", family: interest-deposits, doc_type: Master Direction, category: Deposits & Accounts, applies_to: Commercial banks}
+
+  # --- Cards and payments
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300", family: cards, doc_type: Master Direction, category: Cards, applies_to: Card issuers}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155", family: cards, doc_type: Master Direction, category: Cards, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896", family: payment-aggregators, doc_type: Master Direction, category: Payments, applies_to: Payment aggregators}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156", family: ppi, doc_type: Master Direction, category: Payments, applies_to: PPI issuers}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12898", family: payment-authentication, doc_type: Master Direction, category: Payments, applies_to: Payment system participants}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0", family: failed-transactions-tat, doc_type: Circular, category: Payments, applies_to: Payment system participants}
+  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=60", family: faq-neft, doc_type: FAQ, category: Payments, prefer: html}
+  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=126", family: faq-ppi, doc_type: FAQ, category: Payments, prefer: html}
+
+  # --- Technology and cyber security
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12032", family: digital-payment-security, doc_type: Master Direction, category: IT & Cyber Security, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642", family: digital-payment-security, doc_type: Master Direction, category: IT & Cyber Security, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13643", family: cyber-technology, doc_type: Master Direction, category: IT & Cyber Security, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13139", family: outsourcing, doc_type: Master Direction, category: IT & Cyber Security, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13163", family: digital-banking-channels, doc_type: Master Direction, category: IT & Cyber Security, applies_to: Commercial banks}
+
+  # --- Fraud
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10477", family: fraud, doc_type: Master Direction, category: Fraud Risk, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12702", family: fraud, doc_type: Master Direction, category: Fraud Risk, applies_to: Commercial banks}
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13641", family: fraud, doc_type: Master Direction, category: Fraud Risk, applies_to: Commercial banks}
+
+  # --- Compliance function
+  - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13645", family: compliance-function, doc_type: Master Direction, category: Prudential & Risk, applies_to: Commercial banks}

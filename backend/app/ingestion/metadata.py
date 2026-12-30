@@ -35,6 +35,44 @@ def parse_date(text: str) -> date | None:
         return None
 
 
+_UPDATED = re.compile(r"updated as on\s+([A-Za-z]+\.?\s+\d{1,2}\s*,?\s*\d{4})", re.I)
+
+
+def find_updated_date(text: str) -> date | None:
+    """Latest "Updated as on <date>" stamp in the opening of a consolidated document."""
+    dates = [d for m in _UPDATED.finditer(text[:3000]) if (d := parse_date(m.group(1)))]
+    return max(dates, default=None)
+
+
+_REPEAL = re.compile(
+    r"[^.]*\b(?:has|have|had|is|are|stands?)\s+(?:been\s+)?(?:repealed|withdrawn|superseded)\b[^.]*"
+    r"(?:\.\s*Please refer[^.]*)?\.?",
+    re.I,
+)
+
+
+def find_repeal_notice(head: list[str]) -> str | None:
+    """RBI's own banner saying the instrument has been repealed, withdrawn or superseded.
+
+    Only short standalone lines above the document's own text count: a direction that
+    repeals *other* instruments says so in its body, not in a banner.
+    """
+    for line in head[:6]:
+        if len(line) < 500 and _REPEAL.search(line):
+            return line
+    return None
+
+
+def find_issue_date(head: list[str]) -> date | None:
+    """Date line of the letterhead; otherwise the first date that is not a stamp or notice."""
+    for line in head:
+        bare = _UPDATED.sub(" ", line).strip(" ()")
+        if len(bare) <= 40 and (found := parse_date(bare)):
+            return found
+    rest = " ".join(line for line in head if not _REPEAL.search(line))
+    return parse_date(_UPDATED.sub(" ", rest[:1500]))
+
+
 def find_reference(text: str) -> str | None:
     refs: list[str] = []
     for m in REFERENCE_RE.finditer(text[:3000]):
@@ -69,15 +107,16 @@ class LandingPage:
     title: str | None
     publication_date: date | None
     pdf_url: str | None
+    updated_date: date | None = None
 
 
 def parse_landing_page(html: bytes, base_url: str) -> LandingPage:
     """Read title, date and PDF link from an RBI notification/direction/press-release page."""
     soup = BeautifulSoup(html, "lxml")
     title = None
-    for node in soup.select("td.tableheader, .tableheader, .notification-title, h1, h2"):
+    for node in soup.select("td.tableheader"):
         text = re.sub(r"\s+", " ", node.get_text(" ", strip=True))
-        if len(text) > 12 and not re.match(r"(date\s*:|\(?\s*\d+(\.\d+)?\s*kb)", text, re.I):
+        if len(text) > 12 and not re.match(r"(date\s*:|\(?\s*\d+(\.\d+)?\s*[km]b)", text, re.I):
             title = text
             break
     text = soup.get_text(" ", strip=True)
@@ -90,4 +129,7 @@ def parse_landing_page(html: bytes, base_url: str) -> LandingPage:
             if "utkarsh" not in candidate.lower():
                 pdf = candidate
                 break
-    return LandingPage(title, published, pdf)
+    updated = find_updated_date(title or "")
+    if title:  # the stamp is kept as a separate field, not as part of the name
+        title = re.sub(r"\s*\(\s*updated as on[^)]*\)\s*", " ", title, flags=re.I).strip()
+    return LandingPage(title, published, pdf, updated)

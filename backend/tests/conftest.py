@@ -26,10 +26,10 @@ import pymupdf  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.db import Base, get_engine, session_scope  # noqa: E402
+from app.db import Base, get_engine, migrate, session_scope  # noqa: E402
 from app.ingestion.extract import extract  # noqa: E402
 from app.ingestion.pipeline import add_official_document  # noqa: E402
-from app.main import app, migrate  # noqa: E402
+from app.main import app  # noqa: E402
 
 COMPLAINTS_V1 = """TEST FIXTURE DIRECTIONS ON COMPLAINTS
 

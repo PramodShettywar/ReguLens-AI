@@ -35,7 +35,8 @@ class Settings(BaseSettings):
     max_question_chars: int = 2000
 
     # Ingestion
-    fetch_delay_seconds: float = 2.0
+    fetch_delay_seconds: float = 10.0
+    refetch_after_hours: float = 20.0  # sources checked more recently are not requested again
     fetch_timeout_seconds: float = 60.0
     fetch_max_mb: int = 40
     user_agent: str = "ReguLensAI-research/1.0 (educational regulatory research tool)"

@@ -82,6 +82,7 @@ def upgrade() -> None:
     sa.Column('reference_number', sa.String(length=200), nullable=True),
     sa.Column('publication_date', sa.Date(), nullable=True),
     sa.Column('effective_date', sa.Date(), nullable=True),
+    sa.Column('updated_date', sa.Date(), nullable=True),
     sa.Column('applies_to', sa.String(length=200), nullable=True),
     sa.Column('source_url', sa.Text(), nullable=True),
     sa.Column('file_url', sa.Text(), nullable=True),

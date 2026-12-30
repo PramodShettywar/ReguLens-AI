@@ -7,7 +7,7 @@ import hashlib
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,15 +16,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, undefer
 
 from ..config import get_settings
-from ..db import session_scope
+from ..db import migrate, session_scope
 from ..models import Chunk, Document, IngestionRun, utcnow
 from ..retrieval.models import get_embedder
 from ..retrieval.search import passage_text
 from ..taxonomy import classify_topic
 from .chunker import chunk_blocks
 from .extract import Extracted, ExtractionError, detect_format, extract
-from .fetcher import Fetcher, FetchError
-from .metadata import find_effective_date, find_reference, parse_date, parse_landing_page
+from .fetcher import Fetcher, FetchError, SourceRefused
+from .metadata import (
+    find_effective_date,
+    find_issue_date,
+    find_reference,
+    find_repeal_notice,
+    find_updated_date,
+    parse_landing_page,
+)
 
 log = logging.getLogger(__name__)
 SOURCES_FILE = Path(__file__).with_name("sources.yaml")
@@ -124,6 +131,7 @@ def add_official_document(
     reference_number: str | None = None,
     publication_date: date | None = None,
     effective_date: date | None = None,
+    updated_date: date | None = None,
     applies_to: str | None = None,
     source_url: str | None = None,
     file_url: str | None = None,
@@ -163,6 +171,7 @@ def add_official_document(
         reference_number=reference_number,
         publication_date=publication_date,
         effective_date=effective_date,
+        updated_date=updated_date,
         applies_to=applies_to,
         source_url=source_url,
         file_url=file_url,
@@ -214,12 +223,14 @@ def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher) -> Outco
         "metadata_source": {},
         "curator_note": spec.note,
     }
-    title, published, pdf_url = None, None, spec.pdf_url
+    title, published, updated, pdf_url = None, None, None, spec.pdf_url
     landing_path = None
+    repeal: str | None = None
     if fmt == "html":
         landing = parse_landing_page(page.content, page.final_url)
-        title, published = landing.title, landing.publication_date
+        title, published, updated = landing.title, landing.publication_date, landing.updated_date
         pdf_url = pdf_url or landing.pdf_url
+        repeal = find_repeal_notice([b.text for b in extract(page.content, "html").blocks[:8]])
         landing_path = store_raw(page.content, "html", "raw")[1]
         provenance["landing_page_path"] = landing_path
 
@@ -230,15 +241,23 @@ def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher) -> Outco
             chosen = fetcher.fetch(pdf_url)
             fmt = detect_format(chosen.content, chosen.final_url, chosen.content_type)
             extracted = extract(chosen.content, fmt)
+            stamp = find_updated_date(extracted.text)
+            if updated and stamp and stamp < updated:
+                raise ExtractionError(f"The PDF is older ({stamp}) than the web page ({updated})")
+        except SourceRefused:
+            raise
         except (FetchError, ExtractionError) as exc:
             log.warning("PDF unusable for %s, indexing the HTML text instead: %s", spec.url, exc)
             provenance["pdf_error"] = str(exc)
-            chosen, fmt = page, "html"
+            chosen, fmt, extracted = page, "html", None
     if extracted is None:
         extracted = extract(chosen.content, fmt)
 
-    head = " ".join(b.text for b in extracted.blocks[:25])
-    resolved_date = published or spec.date or parse_date(head)
+    lines = [b.text for b in extracted.blocks[:25]]
+    head = " ".join(lines)
+    provenance["repeal_notice"] = repeal
+    updated = updated or find_updated_date(head)
+    resolved_date = published or spec.date or find_issue_date(lines)
     provenance["metadata_source"] = {
         "title": "landing page" if title else "curated source list",
         "publication_date": "landing page"
@@ -261,12 +280,23 @@ def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher) -> Outco
         reference_number=find_reference(head),
         publication_date=resolved_date,
         effective_date=spec.effective_date or find_effective_date(extracted.text),
+        updated_date=updated,
         applies_to=spec.applies_to,
         source_url=spec.url,
         file_url=chosen.final_url,
-        superseded=spec.superseded,
+        superseded=spec.superseded or bool(repeal),
         provenance=provenance,
     )
+
+
+def _recently_checked(url: str) -> bool:
+    cutoff = utcnow() - timedelta(hours=get_settings().refetch_after_hours)
+    with session_scope() as session:
+        return bool(
+            session.scalar(
+                select(Document.id).where(Document.source_url == url, Document.last_checked_at > cutoff)
+            )
+        )
 
 
 def create_run() -> str:
@@ -281,6 +311,7 @@ def run_ingestion(
     specs: list[SourceSpec] | None = None,
     fetcher: Fetcher | None = None,
     run_id: str | None = None,
+    force: bool = False,
 ) -> str:
     """Ingest every source, one transaction each, so one bad document cannot spoil a run."""
     specs = load_sources() if specs is None else specs
@@ -294,6 +325,9 @@ def run_ingestion(
         for spec in specs:
             item: dict[str, Any] = {"url": spec.url, "family": spec.family}
             try:
+                if not force and _recently_checked(spec.url):
+                    counts["skipped"] = counts.get("skipped", 0) + 1
+                    continue
                 with session_scope() as session:
                     outcome = ingest_source(session, spec, fetcher)
                     item |= {
@@ -337,13 +371,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest official RBI documents")
     parser.add_argument("--sources", type=Path, default=SOURCES_FILE)
     parser.add_argument("--family", action="append", help="only ingest these families")
+    parser.add_argument("--force", action="store_true", help="also re-check recently checked sources")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    migrate()
     specs = load_sources(args.sources)
     if args.family:
         specs = [s for s in specs if s.family in args.family]
-    run_id = run_ingestion(specs)
+    run_id = run_ingestion(specs, force=args.force)
     with session_scope() as session:
         run = session.get(IngestionRun, run_id)
         print(f"Run {run_id}: {run.status} {run.counts}")

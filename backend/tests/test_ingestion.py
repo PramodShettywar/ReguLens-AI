@@ -7,7 +7,15 @@ from app.db import session_scope
 from app.ingestion.chunker import chunk_blocks, split_sentences
 from app.ingestion.extract import ExtractionError, detect_format, extract
 from app.ingestion.fetcher import Fetcher, FetchError
-from app.ingestion.metadata import find_effective_date, find_reference, parse_date, parse_landing_page
+from app.ingestion.metadata import (
+    find_effective_date,
+    find_issue_date,
+    find_reference,
+    find_repeal_notice,
+    find_updated_date,
+    parse_date,
+    parse_landing_page,
+)
 from app.ingestion.pipeline import SourceSpec, run_ingestion
 from app.models import Document, IngestionRun
 
@@ -171,3 +179,48 @@ def test_malformed_and_disguised_files():
     blank.new_page()
     with pytest.raises(ExtractionError, match="scanned"):
         extract(blank.tobytes(), "pdf")
+
+
+def test_refusal_stops_all_further_requests():
+    seen = []
+
+    def handler(request):
+        seen.append(str(request.url))
+        return httpx.Response(404 if "robots" in str(request.url) else 418)
+
+    fetcher = Fetcher(httpx.Client(transport=httpx.MockTransport(handler)), delay=0)
+    specs = [SourceSpec(f"https://www.rbi.org.in/{i}", f"f{i}") for i in range(4)]
+    run_id = run_ingestion(specs, fetcher)
+    assert len(seen) == 2  # robots.txt and one page, no retries
+    with session_scope() as s:
+        assert s.get(IngestionRun, run_id).counts["failed"] == 4
+
+
+def test_recently_checked_sources_are_skipped():
+    url = "https://www.rbi.org.in/Scripts/Test.aspx?Id=1"
+    pages = {url: (200, LANDING, "text/html")}
+    run_ingestion([SourceSpec(url, "fam")], fake_fetcher(pages))
+    again = run_ingestion([SourceSpec(url, "fam")], fake_fetcher({}))
+    with session_scope() as s:
+        assert s.get(IngestionRun, again).counts == {"total": 1, "skipped": 1}
+
+
+def test_updated_stamp_is_separate_from_issue_date():
+    html = LANDING.replace(b"Directions, 2024</b>", b"Directions, 2024 (Updated as on June 07, 2025)</b>")
+    page = parse_landing_page(html, "https://www.rbi.org.in/x")
+    assert page.title == "Synthetic Test Directions, 2024" and page.updated_date == date(2025, 6, 7)
+    head = ["Test", "February 25, 2016 (Updated as on August 14, 2025) (Updated as on June 12, 2024)"]
+    assert find_issue_date(head) == date(2016, 2, 25)
+    assert find_updated_date(" ".join(head)) == date(2025, 8, 14)
+
+
+def test_repeal_banner_sets_status_and_is_not_the_issue_date():
+    banner = "The Circular has been repealed. Please refer to Test Directions, 2025 dated May 8, 2025."
+    assert find_repeal_notice(["Title", banner, "RBI/1"]) == banner
+    assert find_issue_date([banner, "September 02, 2022", "All banks"]) == date(2022, 9, 2)
+    url = "https://www.rbi.org.in/Scripts/Test.aspx?Id=1"
+    page = LANDING.replace(b"<p>RBI/2023-24/99</p>", f"<p>{banner}</p><p>RBI/2023-24/99</p>".encode())
+    run_ingestion([SourceSpec(url, "fam")], fake_fetcher({url: (200, page, "text/html")}))
+    with session_scope() as s:
+        doc = s.query(Document).one()
+        assert doc.is_current is False and doc.provenance["repeal_notice"] == banner

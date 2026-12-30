@@ -72,6 +72,7 @@ def document_out(doc: Document, detail: bool = False) -> dict[str, Any]:
         "reference_number": doc.reference_number,
         "publication_date": doc.publication_date.isoformat() if doc.publication_date else None,
         "effective_date": doc.effective_date.isoformat() if doc.effective_date else None,
+        "updated_date": doc.updated_date.isoformat() if doc.updated_date else None,
         "applies_to": doc.applies_to,
         "source_url": doc.source_url,
         "file_url": doc.file_url,

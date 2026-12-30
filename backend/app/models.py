@@ -50,6 +50,7 @@ class Document(Base):
     reference_number: Mapped[str | None] = mapped_column(String(200))
     publication_date: Mapped[date | None] = mapped_column(Date, index=True)
     effective_date: Mapped[date | None] = mapped_column(Date)
+    updated_date: Mapped[date | None] = mapped_column(Date)  # RBI's "Updated as on" stamp
     applies_to: Mapped[str | None] = mapped_column(String(200))
 
     source_url: Mapped[str | None] = mapped_column(Text)  # human-readable landing page

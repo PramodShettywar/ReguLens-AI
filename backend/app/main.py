@@ -5,19 +5,15 @@ from __future__ import annotations
 import logging
 import threading
 from contextlib import asynccontextmanager
-from pathlib import Path
 
-from alembic.config import Config
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import select, text
 
-from alembic import command
-
 from .api.routes import router
 from .config import get_settings
-from .db import get_engine, session_scope
+from .db import get_engine, migrate, session_scope
 from .models import IngestionRun, utcnow
 from .retrieval.models import get_reranker
 from .retrieval.search import search_index
@@ -25,12 +21,6 @@ from .security import _configured_keys
 
 log = logging.getLogger("regulens")
 MAX_BODY_MARGIN = 1024 * 1024
-
-
-def migrate() -> None:
-    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
-    config.attributes["configure_logger"] = False
-    command.upgrade(config, "head")
 
 
 def _warm_up() -> None:

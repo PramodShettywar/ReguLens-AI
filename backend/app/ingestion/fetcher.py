@@ -20,6 +20,13 @@ class FetchError(Exception):
     pass
 
 
+class SourceRefused(FetchError):
+    """The site is refusing automated requests. Stop: never retry around it."""
+
+
+REFUSALS = {401, 403, 418, 429}
+
+
 @dataclass
 class Fetched:
     requested_url: str
@@ -42,6 +49,7 @@ class Fetcher:
             follow_redirects=False,
         )
         self._last = 0.0
+        self._refused: str | None = None
         self._robots: dict[str, RobotFileParser | None] = {}
         self._lock = threading.Lock()
 
@@ -94,6 +102,8 @@ class Fetcher:
         return parser is None or parser.can_fetch(self.settings.user_agent, url)
 
     def fetch(self, url: str, retries: int = 2) -> Fetched:
+        if self._refused:
+            raise SourceRefused(f"Not requested: earlier {self._refused}")
         current = url
         for _ in range(self.MAX_REDIRECTS + 1):
             self.check_url(current)  # re-checked per hop so redirects cannot leave the allowlist
@@ -103,6 +113,9 @@ class Fetcher:
             if resp.is_redirect:
                 current = urljoin(current, resp.headers["location"])
                 continue
+            if resp.status_code in REFUSALS:
+                self._refused = f"HTTP {resp.status_code} from {urlsplit(current).hostname}"
+                raise SourceRefused(f"{self._refused}: the site is refusing requests, so the run stopped")
             if resp.status_code != 200:
                 raise FetchError(f"HTTP {resp.status_code} for {current}")
             return Fetched(url, current, resp.content, resp.headers.get("content-type", ""))
@@ -112,7 +125,7 @@ class Fetcher:
         for attempt in range(retries + 1):
             try:
                 resp = self._get(url)
-                if resp.status_code < 500 and resp.status_code != 429:
+                if resp.status_code < 500:
                     return resp
                 error: Exception = FetchError(f"HTTP {resp.status_code} for {url}")
             except httpx.TransportError as exc:

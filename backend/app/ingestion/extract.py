@@ -233,6 +233,8 @@ def html_root(soup: BeautifulSoup) -> Tag:
 
 def extract_html(data: bytes) -> Extracted:
     soup = BeautifulSoup(data, "lxml")
+    for tag in soup.select(".page_title"):  # site section name, not document text
+        tag.decompose()
     for tag in soup(["script", "style", "noscript", "iframe", "form", "nav", "header", "footer"]):
         # ASP.NET wraps whole pages in one <form>: unwrap it instead of dropping the content.
         if tag.name == "form":
@@ -300,7 +302,7 @@ def _split_breaks(node: Tag) -> list[str]:
 
 
 def _emit(text: str, node: Tag, blocks: list[Block], loose_text: bool = False) -> None:
-    if _mostly_non_latin(text):
+    if _mostly_non_latin(text) or re.fullmatch(r"\(?\s*[\d.]+\s*[km]b\s*\)?", text, re.I):
         return
     heading = bool(re.fullmatch(r"h[1-6]", node.name or ""))
     if not heading and not loose_text:

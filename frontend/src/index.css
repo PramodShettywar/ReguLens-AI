@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  /* Serif is reserved for text quoted from official documents. */
+  --font-official: "Source Serif 4", Georgia, serif;
+  --color-ink: #14233b;
+  --color-muted: #55637a;
+  --color-line: #dbe1ea;
+  --color-canvas: #f4f6f9;
+  --color-navy: #0f2747;
+  --color-navy-soft: #1c3a63;
+  --color-brand: #1b64be;
+  --color-brand-soft: #e8f0fb;
+  --color-brass: #e0a93b;
+  --color-good: #0b6b1f;
+  --color-good-soft: #e5f4e8;
+  --color-warn: #7a5200;
+  --color-warn-soft: #fdf3dc;
+  --color-bad: #a52526;
+  --color-bad-soft: #fbe9e9;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-line bg-white;
+  }
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-[#174f98];
+  }
+  .btn-quiet {
+    @apply border border-line bg-white text-ink hover:bg-canvas;
+  }
+  .field {
+    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted;
+  }
+  .official {
+    @apply whitespace-pre-line border-l-2 border-brass pl-3 font-official text-[15px] leading-relaxed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

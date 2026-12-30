@@ -118,6 +118,16 @@ def dashboard(session: Session = Depends(get_session), user: User = Depends(curr
             ),
         },
         "by_category": grouped(Document.category),
+        "passages_by_category": [
+            {"name": name, "count": n}
+            for name, n in session.execute(
+                select(Document.category, func.count(Chunk.id))
+                .join(Chunk)
+                .where(official)
+                .group_by(Document.category)
+                .order_by(func.count(Chunk.id).desc())
+            )
+        ],
         "by_type": grouped(Document.doc_type),
         "by_year": [{"name": k, "count": years[k]} for k in sorted(years)],
         "recent": [document_out(d) for d in recent],

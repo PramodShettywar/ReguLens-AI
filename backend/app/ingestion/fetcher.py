@@ -1,0 +1,123 @@
+"""Polite HTTP fetcher restricted to an allowlist of official hosts."""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from dataclasses import dataclass
+from urllib.parse import urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
+
+import httpx
+
+from ..config import get_settings
+
+log = logging.getLogger(__name__)
+
+
+class FetchError(Exception):
+    pass
+
+
+@dataclass
+class Fetched:
+    requested_url: str
+    final_url: str
+    content: bytes
+    content_type: str
+
+
+class Fetcher:
+    """Sequential fetcher: host allowlist, robots.txt, fixed delay, size cap, few retries."""
+
+    MAX_REDIRECTS = 5
+
+    def __init__(self, client: httpx.Client | None = None, delay: float | None = None) -> None:
+        self.settings = get_settings()
+        self.delay = self.settings.fetch_delay_seconds if delay is None else delay
+        self._client = client or httpx.Client(
+            timeout=self.settings.fetch_timeout_seconds,
+            headers={"User-Agent": self.settings.user_agent},
+            follow_redirects=False,
+        )
+        self._last = 0.0
+        self._robots: dict[str, RobotFileParser | None] = {}
+        self._lock = threading.Lock()
+
+    def close(self) -> None:
+        self._client.close()
+
+    def check_url(self, url: str) -> None:
+        parts = urlsplit(url)
+        if parts.scheme != "https" or parts.port not in (None, 443) or parts.username:
+            raise FetchError(f"Only plain https URLs are allowed: {url}")
+        if (parts.hostname or "").lower() not in self.settings.source_hosts:
+            raise FetchError(f"Host is not an approved official source: {parts.hostname}")
+
+    def _get(self, url: str) -> httpx.Response:
+        with self._lock:
+            wait = self.delay - (time.monotonic() - self._last)
+            if wait > 0:
+                time.sleep(wait)
+            self._last = time.monotonic()
+        limit = self.settings.fetch_max_mb * 1024 * 1024
+        with self._client.stream("GET", url) as resp:
+            body = bytearray()
+            for part in resp.iter_bytes():
+                body += part
+                if len(body) > limit:
+                    raise FetchError(f"Response exceeds {self.settings.fetch_max_mb} MB: {url}")
+            headers = {
+                k: v
+                for k, v in resp.headers.items()
+                if k.lower() not in {"content-encoding", "content-length", "transfer-encoding"}
+            }
+            return httpx.Response(
+                resp.status_code, headers=headers, content=bytes(body), request=resp.request
+            )
+
+    def _robots_allows(self, url: str) -> bool:
+        parts = urlsplit(url)
+        host = parts.netloc
+        if host not in self._robots:
+            parser: RobotFileParser | None = None
+            try:
+                resp = self._get(f"https://{host}/robots.txt")
+                if resp.status_code == 200 and "html" not in resp.headers.get("content-type", ""):
+                    parser = RobotFileParser()
+                    parser.parse(resp.text.splitlines())
+            except httpx.HTTPError as exc:
+                raise FetchError(f"Could not read robots.txt for {host}: {exc}") from exc
+            self._robots[host] = parser
+        parser = self._robots[host]
+        return parser is None or parser.can_fetch(self.settings.user_agent, url)
+
+    def fetch(self, url: str, retries: int = 2) -> Fetched:
+        current = url
+        for _ in range(self.MAX_REDIRECTS + 1):
+            self.check_url(current)  # re-checked per hop so redirects cannot leave the allowlist
+            if not self._robots_allows(current):
+                raise FetchError(f"robots.txt disallows {current}")
+            resp = self._with_retry(current, retries)
+            if resp.is_redirect:
+                current = urljoin(current, resp.headers["location"])
+                continue
+            if resp.status_code != 200:
+                raise FetchError(f"HTTP {resp.status_code} for {current}")
+            return Fetched(url, current, resp.content, resp.headers.get("content-type", ""))
+        raise FetchError(f"Too many redirects: {url}")
+
+    def _with_retry(self, url: str, retries: int) -> httpx.Response:
+        for attempt in range(retries + 1):
+            try:
+                resp = self._get(url)
+                if resp.status_code < 500 and resp.status_code != 429:
+                    return resp
+                error: Exception = FetchError(f"HTTP {resp.status_code} for {url}")
+            except httpx.TransportError as exc:
+                error = FetchError(f"{type(exc).__name__} for {url}: {exc}")
+            if attempt < retries:
+                log.warning("Retrying %s after: %s", url, error)
+                time.sleep(max(self.delay, 1.0) * 2**attempt)
+        raise error

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+.env
+*.db
+*.db-*
+data/models/
+data/uploads/
+data/reports/
+*.log
+test-results/

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from bs4 import BeautifulSoup
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, undefer
 
@@ -25,7 +26,7 @@ from app.agents.graph import run_graph
 from app.agents.nodes import threshold
 from app.config import get_settings
 from app.db import session_scope
-from app.ingestion.extract import extract
+from app.ingestion.extract import html_root
 from app.llm.providers import LLMConfig, load_llm_config
 from app.models import Chunk, Document
 from app.retrieval.models import get_embedder, get_reranker
@@ -289,32 +290,33 @@ def evaluate_verifier(session: Session, limit: int = 150) -> dict[str, Any]:
 
 # ------------------------------------------------------------------------ extraction
 def evaluate_extraction(session: Session) -> dict[str, Any]:
-    """Compare each PDF extraction with RBI's own HTML rendering of the same document."""
+    """Compare stored text with an independent, structure-free reading of the same original.
+
+    The baseline is every word in the page's content area. Low recall would mean the
+    structured extractor lost text; low precision would mean it invented or repeated some.
+    """
     root = get_settings().data_dir
     rows = []
     docs = session.scalars(
         select(Document).where(Document.origin == "official").options(undefer(Document.blocks))
     ).all()
     for doc in docs:
-        page = doc.provenance.get("landing_page_path")
-        if doc.file_format != "pdf" or not page:
+        if doc.file_format != "html":
             continue
-        html_text = extract((root / page).read_bytes(), "html").text
-        if len(html_text.split()) < 200:  # the page only links to the PDF
-            continue
-        pdf_text = " ".join(b["text"] for b in doc.blocks)
-        rows.append(
-            {"title": doc.title, **{k: round(v, 3) for k, v in token_f1(pdf_text, html_text).items()}}
-        )
+        soup = BeautifulSoup((root / doc.raw_path).read_bytes(), "lxml")
+        for tag in soup(["script", "style"]):
+            tag.decompose()
+        scores = token_f1(" ".join(b["text"] for b in doc.blocks), html_root(soup).get_text(" "))
+        rows.append({"title": doc.title, **{k: round(v, 3) for k, v in scores.items()}})
     return {
         "documents": len(docs),
         "with_title": sum(bool(d.title) for d in docs),
         "with_publication_date": sum(bool(d.publication_date) for d in docs),
         "with_reference_number": sum(bool(d.reference_number) for d in docs),
         "with_effective_date": sum(bool(d.effective_date) for d in docs),
-        "pdf_vs_html_compared": len(rows),
-        "pdf_vs_html_mean_f1": mean(r["f1"] for r in rows),
-        "pdf_vs_html_worst": sorted(rows, key=lambda r: r["f1"])[:3],
+        "word_precision_against_page": mean(r["precision"] for r in rows),
+        "word_recall_against_page": mean(r["recall"] for r in rows),
+        "lowest_recall": sorted(rows, key=lambda r: r["recall"])[:3],
     }
 
 
@@ -349,7 +351,7 @@ def to_markdown(r: dict[str, Any]) -> str:
         f"| {k.replace('_', ' ')} | {v['cases']} | {v['rate']} |" for k, v in r["verifier"].items()
     )
     extraction = "\n".join(
-        f"| {k.replace('_', ' ')} | {v} |" for k, v in r["extraction"].items() if k != "pdf_vs_html_worst"
+        f"| {k.replace('_', ' ')} | {v} |" for k, v in r["extraction"].items() if k != "lowest_recall"
     )
     return (
         f"# Evaluation results: {r['split']} split\n\n"

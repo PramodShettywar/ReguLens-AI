@@ -5,7 +5,7 @@ import pytest
 
 from app.db import session_scope
 from app.ingestion.chunker import chunk_blocks, split_sentences
-from app.ingestion.extract import ExtractionError, detect_format, extract
+from app.ingestion.extract import Block, ExtractionError, detect_format, extract
 from app.ingestion.fetcher import ArchiveFetcher, Fetcher, FetchError
 from app.ingestion.metadata import (
     find_effective_date,
@@ -291,3 +291,26 @@ def test_near_empty_page_is_not_indexed():
     run_ingestion([SourceSpec(url, "fam")], fake_fetcher({url: (200, page, "text/html")}))
     with session_scope() as s:
         assert s.query(Document).count() == 0
+
+
+def test_footnote_markers_and_numbered_questions():
+    html = (
+        "<html><body><p><sup>8</sup>Where a customer fails to respond, the bank shall wait.</p>"
+        "<p>14. What happens if the grievance concerns an entity that is not covered under this scheme?</p>"
+        "<p>Such a complaint is closed on the 1<sup>st</sup> day.</p></body></html>"
+    )
+    blocks = extract(html.encode(), "html").blocks
+    assert blocks[0].text.startswith("Where a customer")
+    assert blocks[1].kind == "heading"
+    assert "1st day" in blocks[2].text
+
+
+def test_stray_heading_line_becomes_a_section_label():
+    chunks = chunk_blocks(
+        [
+            Block("Risk Management"),
+            Block("Chapter II Risk", "heading"),
+            Block("5. The bank shall classify every customer by risk level each year."),
+        ]
+    )
+    assert [c.clause for c in chunks] == ["5"]

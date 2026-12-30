@@ -79,8 +79,12 @@ def chunk_blocks(blocks: list[Block]) -> list[ChunkData]:
     major: str | None = None  # last top-level clause number, for citing sub-clauses
 
     def flush() -> None:
-        nonlocal pending
+        nonlocal pending, section
         if not pending:
+            return
+        joined = " ".join(t for t, _ in pending)
+        if len(joined.split()) < 6 and not re.search(r"\d", joined):
+            section, pending = joined, []  # an unmarked heading, not a provision
             return
         label = " > ".join(p for p in (chapter, section) if p)
         starts = [b.page for _, b in pending if b.page is not None]

@@ -66,6 +66,8 @@ def _mostly_non_latin(text: str) -> bool:
 
 def is_heading(text: str, bold: bool = False) -> bool:
     words = text.split()
+    if len(words) <= 40 and re.match(r"\d{1,3}[.)]\s", text) and text.endswith("?"):
+        return True  # numbered FAQ question
     if not words or len(words) > 18 or len(text) > 160:
         return False
     if HEADING_RE.match(text):
@@ -75,7 +77,7 @@ def is_heading(text: str, bold: bool = False) -> bool:
     alpha = [c for c in text if c.isalpha()]
     if len(alpha) < 4:
         return False
-    return bold or (text.isupper() and len(words) >= 2)
+    return bold or (text.isupper() and (len(words) >= 2 or len(text) >= 7))
 
 
 # ------------------------------------------------------------------------------- PDF
@@ -241,6 +243,9 @@ def extract_html(data: bytes) -> Extracted:
             tag.unwrap()
         else:
             tag.decompose()
+    for mark in soup.find_all("sup"):
+        if re.fullmatch(r"\s*\[?\d{1,3}\]?\s*", mark.get_text()):
+            mark.decompose()  # footnote markers otherwise fuse with the text: "8Where"
     blocks: list[Block] = []
     _walk(html_root(soup), blocks)
     if sum(len(b.text) for b in blocks) < 80:

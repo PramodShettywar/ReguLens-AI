@@ -25,9 +25,12 @@ LANDING = b"""<html><body><form><table><tr><td class="tableheader"><b>Synthetic 
 <tr><td>Date : Jan 15, 2024</td><td><a href="https://rbidocs.rbi.org.in/rdocs/notification/PDFs/TEST.PDF">PDF</a></td></tr>
 <tr><td class="tablebg"><p>RBI/2023-24/99</p><p>DOR.TEST.REC.No.1/01.01.001/2023-24</p>
 <h2>Chapter I Scope</h2><p>1. A bank shall do a synthetic thing within 10 days.</p>
-<p>2. This paragraph is long enough to be treated as body text by the extractor, and it is invented.</p>
+<p>2. This paragraph is long enough to be treated as body text by the extractor, and it is invented for tests only, so it must
+never be shown to anybody as though it were a real regulation issued by the central bank of any country.</p>
 <p>These directions shall come into force with effect from April 1, 2024 for all banks.</p>
 <table><tr><td>Item</td><td>Limit</td></tr><tr><td>Widgets</td><td>5</td></tr></table></td></tr></table></form></body></html>"""
+
+PDF_URL = "https://www.rbi.org.in/files/TEST.PDF"
 
 
 def fake_fetcher(pages: dict[str, tuple[int, bytes, str]]) -> Fetcher:
@@ -118,11 +121,14 @@ def test_pipeline_end_to_end_with_failure_isolation():
     fetcher = fake_fetcher(
         {
             url: (200, LANDING, "text/html"),
-            "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/TEST.PDF": (
+            PDF_URL: (
                 200, make_pdf(COMPLAINTS_V1), "application/pdf"),
         }
     )  # fmt: skip
-    specs = [SourceSpec(url, "fam"), SourceSpec("https://www.rbi.org.in/missing", "gone")]
+    specs = [
+        SourceSpec(url, "fam", prefer="pdf", pdf_url=PDF_URL),
+        SourceSpec("https://www.rbi.org.in/missing", "gone"),
+    ]
     run_id = run_ingestion(specs, fetcher)
     with session_scope() as s:
         run = s.get(IngestionRun, run_id)
@@ -136,7 +142,10 @@ def test_pipeline_end_to_end_with_failure_isolation():
 
 def test_unusable_pdf_falls_back_to_html():
     url = "https://www.rbi.org.in/Scripts/Test.aspx?Id=1"
-    run_ingestion([SourceSpec(url, "fam")], fake_fetcher({url: (200, LANDING, "text/html")}))
+    run_ingestion(
+        [SourceSpec(url, "fam", prefer="pdf", pdf_url=PDF_URL)],
+        fake_fetcher({url: (200, LANDING, "text/html")}),
+    )
     with session_scope() as s:
         doc = s.query(Document).one()
         assert doc.file_format == "html" and "404" in doc.provenance["pdf_error"]
@@ -248,3 +257,37 @@ def test_archive_replays_without_network_and_keeps_the_original_date():
     assert (replay.content, replay.retrieved_at) == (page, live.retrieved_at)
     with pytest.raises(FetchError, match="Not in the local archive"):
         ArchiveFetcher().fetch(url + "?other")
+
+
+def test_bot_check_served_with_status_200_is_a_refusal_not_a_document():
+    seen = []
+    challenge = (
+        b"<html><body>Please enable JavaScript. This question is for testing whether you are a human "
+        b"visitor and to prevent automated spam submission. Your support ID is: 1</body></html>"
+    )
+
+    def handler(request):
+        seen.append(str(request.url))
+        return httpx.Response(404 if "robots" in str(request.url) else 200, content=challenge)
+
+    fetcher = Fetcher(httpx.Client(transport=httpx.MockTransport(handler)), delay=0)
+    specs = [SourceSpec(f"https://www.rbi.org.in/{i}", f"f{i}") for i in range(3)]
+    run_id = run_ingestion(specs, fetcher)
+    with session_scope() as s:
+        run = s.get(IngestionRun, run_id)
+        assert run.counts["failed"] == 3 and s.query(Document).count() == 0
+        assert "human-verification" in run.items[0]["error"]
+    assert len(seen) == 2
+
+
+def test_pdf_host_is_not_an_automated_source():
+    with pytest.raises(FetchError, match="not an approved"):
+        Fetcher(delay=0).check_url("https://rbidocs.rbi.org.in/rdocs/notification/PDFs/X.PDF")
+
+
+def test_near_empty_page_is_not_indexed():
+    url = "https://www.rbi.org.in/Scripts/Empty.aspx"
+    page = b"<html><body><p>Some short message shown in place of the document text.</p></body></html>"
+    run_ingestion([SourceSpec(url, "fam")], fake_fetcher({url: (200, page, "text/html")}))
+    with session_scope() as s:
+        assert s.query(Document).count() == 0

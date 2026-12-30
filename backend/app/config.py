@@ -40,7 +40,9 @@ class Settings(BaseSettings):
     fetch_timeout_seconds: float = 60.0
     fetch_max_mb: int = 40
     user_agent: str = "ReguLensAI-research/1.0 (educational regulatory research tool)"
-    allowed_source_hosts: str = "rbi.org.in,rbidocs.rbi.org.in,www.rbi.org.in,website.rbi.org.in"
+    # rbidocs.rbi.org.in (the PDF host) is left out on purpose: it answers automated
+    # requests with a human-verification page, so its PDFs are linked, never fetched.
+    allowed_source_hosts: str = "www.rbi.org.in,rbi.org.in,website.rbi.org.in"
 
     # Retrieval
     embedding_backend: Literal["minilm", "hashing"] = "minilm"

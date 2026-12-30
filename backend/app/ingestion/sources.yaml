@@ -2,14 +2,14 @@
 # pages at ingestion time. `family` groups versions of the same regulation: a later
 # document in a family replaces the earlier one. Repealed or withdrawn status is
 # read from the notice RBI prints on the page. `date` is only a fallback.
+# RBI's PDF host asks visitors to prove they are human, so only the HTML text is ingested.
 sources:
   # --- KYC and AML
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566", family: kyc, doc_type: Master Direction, category: KYC & AML, applies_to: Regulated entities}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141", family: kyc, doc_type: Master Direction, category: KYC & AML, applies_to: Commercial banks}
 
   # --- Customer protection and grievance redress
-  - {url: "https://rbidocs.rbi.org.in/rdocs/content/pdfs/SCHEME16012026_A.pdf", family: ombudsman-scheme, doc_type: Scheme, category: Customer Protection, title: "Reserve Bank - Integrated Ombudsman Scheme, 2026", applies_to: Regulated entities}
-  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=153", family: faq-ombudsman, doc_type: FAQ, category: Customer Protection, prefer: html}
+  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=153", family: faq-ombudsman, doc_type: FAQ, category: Customer Protection}
   - {url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=52549", family: pr-ombudsman-2021, doc_type: Press Release, category: Customer Protection, note: "Launch of the 2021 scheme, replaced by the 2026 scheme"}
   - {url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62052", family: pr-ombudsman-2026, doc_type: Press Release, category: Customer Protection}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12586", family: internal-ombudsman, doc_type: Master Direction, category: Customer Protection, applies_to: Regulated entities}
@@ -41,8 +41,8 @@ sources:
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156", family: ppi, doc_type: Master Direction, category: Payments, applies_to: PPI issuers}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12898", family: payment-authentication, doc_type: Master Direction, category: Payments, applies_to: Payment system participants}
   - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0", family: failed-transactions-tat, doc_type: Circular, category: Payments, applies_to: Payment system participants}
-  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=60", family: faq-neft, doc_type: FAQ, category: Payments, prefer: html}
-  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=126", family: faq-ppi, doc_type: FAQ, category: Payments, prefer: html}
+  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=60", family: faq-neft, doc_type: FAQ, category: Payments}
+  - {url: "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=126", family: faq-ppi, doc_type: FAQ, category: Payments}
 
   # --- Technology and cyber security
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12032", family: digital-payment-security, doc_type: Master Direction, category: IT & Cyber Security, applies_to: Regulated entities}

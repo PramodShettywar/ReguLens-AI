@@ -36,6 +36,7 @@ from .metadata import (
 log = logging.getLogger(__name__)
 SOURCES_FILE = Path(__file__).with_name("sources.yaml")
 NEAR_DUPLICATE = 0.9
+MIN_WORDS = 60  # shorter than any real instrument: an error page or an empty shell
 
 
 @dataclass
@@ -51,7 +52,7 @@ class SourceSpec:
     effective_date: date | None = None
     applies_to: str | None = None
     pdf_url: str | None = None
-    prefer: str = "pdf"  # pdf | html
+    prefer: str = "html"  # html | pdf; pdf needs its host on the allowlist
     superseded: bool = False  # RBI itself has replaced or withdrawn it
     note: str | None = None
 
@@ -234,6 +235,7 @@ def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher | Archive
         repeal = find_repeal_notice([b.text for b in extract(page.content, "html").blocks[:8]])
         landing_path = store_raw(page.content, "html", "raw")[1]
         provenance["landing_page_path"] = landing_path
+        provenance["official_pdf_url"] = pdf_url
 
     chosen = page
     extracted: Extracted | None = None
@@ -254,6 +256,8 @@ def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher | Archive
     if extracted is None:
         extracted = extract(chosen.content, fmt)
 
+    if len(extracted.text.split()) < MIN_WORDS:
+        raise ExtractionError("Too little text for an official document; the page was not indexed")
     lines = [b.text for b in extracted.blocks[:25]]
     head = " ".join(lines)
     provenance["repeal_notice"] = repeal

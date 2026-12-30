@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -30,6 +31,14 @@ class SourceRefused(FetchError):
 
 
 REFUSALS = {401, 403, 418, 429}
+_CHALLENGE = re.compile(
+    rb"whether you are a human|verify you are (?:a )?human|your support ID is|<title>\s*Just a moment", re.I
+)
+
+
+def is_challenge(content: bytes) -> bool:
+    """True for a bot check served with status 200, which must never be indexed as a document."""
+    return len(content) < 200_000 and bool(_CHALLENGE.search(content))
 
 
 def _refusal_detail(resp: httpx.Response) -> str:
@@ -178,8 +187,10 @@ class Fetcher:
             if resp.is_redirect:
                 current = urljoin(current, resp.headers["location"])
                 continue
-            if resp.status_code in REFUSALS:
-                self._refused = f"HTTP {resp.status_code} from {urlsplit(current).hostname}"
+            challenged = is_challenge(resp.content)
+            if challenged or resp.status_code in REFUSALS:
+                reason = "human-verification page" if challenged else f"HTTP {resp.status_code}"
+                self._refused = f"{reason} from {urlsplit(current).hostname}"
                 raise SourceRefused(
                     f"{self._refused}: the site is refusing requests, so the run stopped. "
                     f"{_refusal_detail(resp)}"

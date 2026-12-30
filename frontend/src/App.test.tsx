@@ -9,7 +9,7 @@ import type { Change } from "./lib/types";
 
 const doc = (id: string, over = {}) => ({
   id, title: `Synthetic document ${id}`, doc_type: "Directions", category: "Test category", reference_number: null,
-  publication_date: "2024-01-15", effective_date: null, applies_to: null, source_url: "https://example.invalid/a",
+  publication_date: "2024-01-15", effective_date: null, updated_date: null, applies_to: null, source_url: "https://example.invalid/a",
   file_url: null, file_format: "pdf", page_count: 3, word_count: 900, family_key: "f", version_number: 1,
   is_current: true, near_duplicate_of: null, retrieved_at: "2024-02-01T00:00:00+00:00", ...over,
 });

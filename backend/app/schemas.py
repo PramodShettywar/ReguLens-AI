@@ -90,5 +90,6 @@ def document_out(doc: Document, detail: bool = False) -> dict[str, Any]:
             "sha256": doc.sha256,
             "last_checked_at": iso(doc.last_checked_at),
             "provenance": doc.provenance,
+            "official_pdf_url": (doc.provenance or {}).get("official_pdf_url"),
         }
     return out

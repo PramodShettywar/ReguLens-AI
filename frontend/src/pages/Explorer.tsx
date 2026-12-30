@@ -201,6 +201,7 @@ function DocumentDrawer({ id, onClose, onOpen }: { id: string; onClose: () => vo
         ["Reference", d.reference_number ?? "Not found in the document"],
         ["Published", formatDate(d.publication_date)],
         ["Effective", formatDate(d.effective_date)],
+        ["Updated by RBI", formatDate(d.updated_date)],
         ["Applies to", d.applies_to ?? "See document"],
         ["Length", `${d.page_count ? `${d.page_count} pages, ` : ""}${d.word_count.toLocaleString("en-IN")} words`],
         ["Retrieved", formatDateTime(d.retrieved_at)],
@@ -228,7 +229,7 @@ function DocumentDrawer({ id, onClose, onOpen }: { id: string; onClose: () => vo
           </dl>
           <div className="my-4 flex flex-wrap gap-4">
             <OfficialLink href={d.source_url} />
-            {d.file_url !== d.source_url && <OfficialLink href={d.file_url}>Official file</OfficialLink>}
+            {d.official_pdf_url && <OfficialLink href={d.official_pdf_url}>Official PDF</OfficialLink>}
             <button className="cursor-pointer text-sm font-medium text-brand hover:underline" onClick={openCopy}>
               Stored copy
             </button>

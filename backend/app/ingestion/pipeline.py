@@ -7,7 +7,7 @@ import hashlib
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +23,7 @@ from ..retrieval.search import passage_text
 from ..taxonomy import classify_topic
 from .chunker import chunk_blocks
 from .extract import Extracted, ExtractionError, detect_format, extract
-from .fetcher import Fetcher, FetchError, SourceRefused
+from .fetcher import ArchiveFetcher, Fetcher, FetchError, SourceRefused
 from .metadata import (
     find_effective_date,
     find_issue_date,
@@ -137,12 +137,13 @@ def add_official_document(
     file_url: str | None = None,
     superseded: bool = False,
     provenance: dict[str, Any] | None = None,
+    retrieved_at: datetime | None = None,
 ) -> Outcome:
     """Insert a document, resolving exact duplicates, near duplicates and versions."""
     digest, raw_path = store_raw(data, fmt, "raw")
     text = extracted.text
     text_digest = text_hash(text)
-    now = utcnow()
+    now = retrieved_at or utcnow()
 
     existing = session.scalar(
         select(Document).where(
@@ -215,7 +216,7 @@ def _renumber(family: list[Document]) -> None:
 
 
 # ------------------------------------------------------------------ official sources
-def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher) -> Outcome:
+def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher | ArchiveFetcher) -> Outcome:
     page = fetcher.fetch(spec.url)
     fmt = detect_format(page.content, page.final_url, page.content_type)
     provenance: dict[str, Any] = {
@@ -286,6 +287,7 @@ def ingest_source(session: Session, spec: SourceSpec, fetcher: Fetcher) -> Outco
         file_url=chosen.final_url,
         superseded=spec.superseded or bool(repeal),
         provenance=provenance,
+        retrieved_at=chosen.retrieved_at,
     )
 
 
@@ -309,7 +311,7 @@ def create_run() -> str:
 
 def run_ingestion(
     specs: list[SourceSpec] | None = None,
-    fetcher: Fetcher | None = None,
+    fetcher: Fetcher | ArchiveFetcher | None = None,
     run_id: str | None = None,
     force: bool = False,
 ) -> str:
@@ -372,6 +374,9 @@ def main() -> None:
     parser.add_argument("--sources", type=Path, default=SOURCES_FILE)
     parser.add_argument("--family", action="append", help="only ingest these families")
     parser.add_argument("--force", action="store_true", help="also re-check recently checked sources")
+    parser.add_argument(
+        "--offline", action="store_true", help="rebuild from the local archive, without the network"
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -379,7 +384,9 @@ def main() -> None:
     specs = load_sources(args.sources)
     if args.family:
         specs = [s for s in specs if s.family in args.family]
-    run_id = run_ingestion(specs, force=args.force)
+    run_id = run_ingestion(
+        specs, fetcher=ArchiveFetcher() if args.offline else None, force=args.force or args.offline
+    )
     with session_scope() as session:
         run = session.get(IngestionRun, run_id)
         print(f"Run {run_id}: {run.status} {run.counts}")

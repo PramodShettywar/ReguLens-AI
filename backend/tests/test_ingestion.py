@@ -6,7 +6,7 @@ import pytest
 from app.db import session_scope
 from app.ingestion.chunker import chunk_blocks, split_sentences
 from app.ingestion.extract import ExtractionError, detect_format, extract
-from app.ingestion.fetcher import Fetcher, FetchError
+from app.ingestion.fetcher import ArchiveFetcher, Fetcher, FetchError
 from app.ingestion.metadata import (
     find_effective_date,
     find_issue_date,
@@ -233,3 +233,18 @@ def test_same_day_versions_added_in_separate_sessions():
     with session_scope() as s:
         doc = add(s, COMPLAINTS_V2, "B", "fam", None).document
         assert doc.version_number == 2 and doc.is_current
+
+
+def test_archive_replays_without_network_and_keeps_the_original_date():
+    page = b"<html><body><p>Archived official page</p></body></html>"
+    client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda r: httpx.Response(404 if r.url.path == "/robots.txt" else 200, content=page)
+        )
+    )
+    url = "https://www.rbi.org.in/Scripts/archived.aspx"
+    live = Fetcher(client, delay=0).fetch(url)
+    replay = ArchiveFetcher().fetch(url)
+    assert (replay.content, replay.retrieved_at) == (page, live.retrieved_at)
+    with pytest.raises(FetchError, match="Not in the local archive"):
+        ArchiveFetcher().fetch(url + "?other")

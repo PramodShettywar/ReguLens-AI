@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
+from bs4 import BeautifulSoup
 
 from ..config import get_settings
 
@@ -27,12 +32,72 @@ class SourceRefused(FetchError):
 REFUSALS = {401, 403, 418, 429}
 
 
+def _refusal_detail(resp: httpx.Response) -> str:
+    """What the site said, kept in the run record so an operator can act on the real reason."""
+    said = " ".join(BeautifulSoup(resp.content[:20_000], "lxml").get_text(" ").split())[:300]
+    retry_after = resp.headers.get("retry-after")
+    return f"Site said: {said or '(empty response)'}" + (
+        f" Retry-After: {retry_after}" if retry_after else ""
+    )
+
+
 @dataclass
 class Fetched:
     requested_url: str
     final_url: str
     content: bytes
     content_type: str
+    retrieved_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+
+def _archive_dir() -> Path:
+    return get_settings().subdir("archive")
+
+
+def _read_index() -> dict[str, dict[str, str]]:
+    path = _archive_dir() / "index.json"
+    return json.loads(path.read_text("utf-8")) if path.exists() else {}
+
+
+def archive(item: Fetched) -> None:
+    """Keep every response so the corpus can be rebuilt without asking the source again."""
+    digest = hashlib.sha256(item.content).hexdigest()
+    (_archive_dir() / digest).write_bytes(item.content)
+    index = _read_index()
+    index[item.requested_url] = {
+        "sha256": digest,
+        "final_url": item.final_url,
+        "content_type": item.content_type,
+        "retrieved_at": item.retrieved_at.isoformat(),
+    }
+    temporary = _archive_dir() / "index.json.tmp"
+    temporary.write_text(json.dumps(index, indent=1, sort_keys=True), "utf-8")
+    temporary.replace(_archive_dir() / "index.json")
+
+
+class ArchiveFetcher:
+    """Replays archived responses, with their original retrieval dates. Never uses the network."""
+
+    def __init__(self) -> None:
+        self._index = _read_index()
+
+    def close(self) -> None:
+        pass
+
+    def fetch(self, url: str) -> Fetched:
+        entry = self._index.get(url)
+        if entry is None:
+            raise FetchError(f"Not in the local archive: {url}")
+        content = (_archive_dir() / entry["sha256"]).read_bytes()
+        if hashlib.sha256(content).hexdigest() != entry["sha256"]:
+            raise FetchError(f"The archived copy is corrupt: {url}")
+        return Fetched(
+            url,
+            entry["final_url"],
+            content,
+            entry["content_type"],
+            datetime.fromisoformat(entry["retrieved_at"]),
+        )
 
 
 class Fetcher:
@@ -115,10 +180,15 @@ class Fetcher:
                 continue
             if resp.status_code in REFUSALS:
                 self._refused = f"HTTP {resp.status_code} from {urlsplit(current).hostname}"
-                raise SourceRefused(f"{self._refused}: the site is refusing requests, so the run stopped")
+                raise SourceRefused(
+                    f"{self._refused}: the site is refusing requests, so the run stopped. "
+                    f"{_refusal_detail(resp)}"
+                )
             if resp.status_code != 200:
                 raise FetchError(f"HTTP {resp.status_code} for {current}")
-            return Fetched(url, current, resp.content, resp.headers.get("content-type", ""))
+            fetched = Fetched(url, current, resp.content, resp.headers.get("content-type", ""))
+            archive(fetched)
+            return fetched
         raise FetchError(f"Too many redirects: {url}")
 
     def _with_retry(self, url: str, retries: int) -> httpx.Response:

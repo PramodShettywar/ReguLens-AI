@@ -224,3 +224,12 @@ def test_repeal_banner_sets_status_and_is_not_the_issue_date():
     with session_scope() as s:
         doc = s.query(Document).one()
         assert doc.is_current is False and doc.provenance["repeal_notice"] == banner
+
+
+def test_same_day_versions_added_in_separate_sessions():
+    # Reloaded rows carry naive timestamps on SQLite; ordering must still work.
+    with session_scope() as s:
+        add(s, COMPLAINTS_V1, "A", "fam", None)
+    with session_scope() as s:
+        doc = add(s, COMPLAINTS_V2, "B", "fam", None).document
+        assert doc.version_number == 2 and doc.is_current

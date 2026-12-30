@@ -208,7 +208,7 @@ def add_official_document(
 
 def _renumber(family: list[Document]) -> None:
     """Order versions by publication date; only the newest one RBI still maintains is current."""
-    family.sort(key=lambda d: (d.publication_date or date.min, d.retrieved_at))
+    family.sort(key=lambda d: (d.publication_date or date.min, d.retrieved_at.replace(tzinfo=None)))
     for number, doc in enumerate(family, start=1):
         doc.version_number = number
         doc.is_current = number == len(family) and not doc.provenance.get("superseded_by_rbi")

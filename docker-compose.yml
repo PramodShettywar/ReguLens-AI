@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: regulens
+      POSTGRES_DB: regulens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-regulens-local-only}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U regulens -d regulens"]
+      interval: 5s
+      retries: 12
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      REGULENS_ENVIRONMENT: production
+      REGULENS_DATA_DIR: /app/data
+      REGULENS_DATABASE_URL: postgresql://regulens:${POSTGRES_PASSWORD:-regulens-local-only}@db:5432/regulens
+      # Only nginx can reach this container, so its forwarded client address is trusted.
+      FORWARDED_ALLOW_IPS: "*"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db:
+  data:

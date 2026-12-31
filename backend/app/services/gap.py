@@ -71,12 +71,22 @@ def matching_tier(policy: str, rule: str, kind: str) -> str:
     parts = [
         p for p in re.split(r"[,;:|\n]|\band\b|\bor\b", rule) if any(q.kind == kind for q in quantities(p))
     ]
-    ours = set(tokenize(policy.replace("-", " ")))  # "medium-risk" and "medium risk" are the same
-    tokens = [set(tokenize(p.replace("-", " "))) for p in parts]
+
+    def words(text: str) -> set[str]:
+        # "medium-risk" and "medium risk" are the same; figures cannot tell the tiers apart.
+        found = tokenize(text.replace("-", " "))
+        return {t for t in found if not t.isdigit() and t not in NUMBER_WORDS}
+
+    def after_figure(part: str) -> str:
+        label = next(q.label for q in quantities(part) if q.kind == kind)
+        return part.split(label, 1)[-1]
+
+    # Only the words after each figure count: the first part also carries the sentence's
+    # subject, which would otherwise win every comparison.
+    ours = words(policy)
+    tokens = [words(after_figure(p)) for p in parts]
     common = set.intersection(*tokens) if tokens else set()
-    # Figures and shared words cannot tell the tiers apart, so they do not count.
-    ignore = common | {t for t in ours if t.isdigit() or t in NUMBER_WORDS}
-    scores = [len((t - ignore) & ours) for t in tokens]
+    scores = [len((t - common) & ours) for t in tokens]
     best = max(scores, default=0)
     return parts[scores.index(best)] if best and scores.count(best) == 1 else ""
 

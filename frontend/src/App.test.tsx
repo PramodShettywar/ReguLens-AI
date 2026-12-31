@@ -68,7 +68,7 @@ const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><App
 test("dashboard shows totals from the API and labels demo mode", async () => {
   open("/");
   expect(await screen.findByText("3,456")).toBeInTheDocument();
-  expect(screen.getByText("9 current, 3 superseded")).toBeInTheDocument();
+  expect(screen.getByText("9 latest, 3 superseded")).toBeInTheDocument();
   expect(await screen.findByText("Demo mode: no LLM")).toBeInTheDocument();
 });
 

@@ -571,6 +571,8 @@ def _answer_output(state: State, ctx: Context) -> dict[str, Any]:
     for c in cited:
         if not c["is_current"]:
             caveats.append(f"{c['title']} [{c['id']}] is a superseded version.")
+        elif note := (ctx.session.get(Document, c["document_id"]).provenance or {}).get("curator_note"):
+            caveats.append(f"{c['title']} [{c['id']}]: {note}")
     if state["strength"] < threshold() + 0.15:
         caveats.append("The match between the question and the evidence is moderate; read the source.")
     if base["unsupported_removed"]:

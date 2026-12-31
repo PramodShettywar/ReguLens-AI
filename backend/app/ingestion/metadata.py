@@ -94,11 +94,11 @@ def find_effective_date(text: str) -> date | None:
     )
     for m in pattern.finditer(flat[:20000]):
         window = flat[m.end() : m.end() + 90]
+        if re.match(r"\s*(?:from|on|with)?\s*(?:the day|immediate)", window):
+            return None  # any date that follows belongs to an exception
         found = DATE_RE.search(window)
         if found and "." not in window[: found.start()].rstrip():
             return parse_date(found.group(0))
-        if re.match(r"\s*(?:from|on|with)?\s*(?:the day|immediate)", window):
-            return None
     return None
 
 

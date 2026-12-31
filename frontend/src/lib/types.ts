@@ -32,6 +32,7 @@ export interface Passage {
 export interface DocDetail extends Doc {
   sha256: string;
   official_pdf_url: string | null;
+  note: string | null;
   last_checked_at: string;
   versions: Doc[];
   passages: Passage[];

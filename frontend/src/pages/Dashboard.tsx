@@ -31,7 +31,7 @@ export default function DashboardPage() {
       </>
     );
   const stats: [string, number, string][] = [
-    ["Documents indexed", t.documents, `${t.current} current, ${t.documents - t.current} superseded`],
+    ["Documents indexed", t.documents, `${t.current} latest, ${t.documents - t.current} superseded`],
     ["Searchable passages", t.passages, `from ${t.pages.toLocaleString("en-IN")} PDF pages`],
     ["Version pairs", t.version_pairs, "ready to compare"],
     ["Questions asked", t.questions, "in your workspace"],

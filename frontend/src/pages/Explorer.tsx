@@ -103,7 +103,7 @@ export default function Explorer() {
         <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-6">
           {select("Category", "category", category, [["", "All"], ...(facets.data?.by_category ?? []).map((c): [string, string] => [c.name, c.name])])}
           {select("Type", "type", docType, [["", "All"], ...(facets.data?.by_type ?? []).map((c): [string, string] => [c.name, c.name])])}
-          {select("Status", "status", status, [["", "All"], ["current", "Current"], ["superseded", "Superseded"]])}
+          {select("Status", "status", status, [["", "All"], ["current", "Latest indexed"], ["superseded", "Superseded"]])}
           {select("Sort", "sort", get("sort"), [["", "Newest first"], ["oldest", "Oldest first"], ["title", "Title"]])}
           <label className="text-xs font-medium text-muted">
             From
@@ -217,8 +217,9 @@ function DocumentDrawer({ id, onClose, onOpen }: { id: string; onClose: () => vo
           <div className="mb-4 flex flex-wrap gap-2">
             <Tag tone="brand">{d.category}</Tag>
             <Tag>{d.doc_type}</Tag>
-            <Tag tone={d.is_current ? "good" : "warn"}>{d.is_current ? "Current version" : "Superseded"}</Tag>
+            <Tag tone={d.is_current ? "good" : "warn"}>{d.is_current ? "Latest indexed" : "Superseded"}</Tag>
           </div>
+          {d.note && <Notice tone="warn">{d.note}</Notice>}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
             {rows.map(([k, v]) => (
               <div key={k} className="contents">

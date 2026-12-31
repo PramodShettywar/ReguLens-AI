@@ -84,6 +84,14 @@ def archive(item: Fetched) -> None:
     temporary.replace(_archive_dir() / "index.json")
 
 
+def import_page(url: str, content: bytes) -> None:
+    """Archive a page that a person saved from their own browser."""
+    if is_challenge(content):
+        raise FetchError("The saved file is a verification page, not the document")
+    kind = "application/pdf" if content.startswith(b"%PDF") else "text/html"
+    archive(Fetched(url, url, content, kind))
+
+
 class ArchiveFetcher:
     """Replays archived responses, with their original retrieval dates. Never uses the network."""
 

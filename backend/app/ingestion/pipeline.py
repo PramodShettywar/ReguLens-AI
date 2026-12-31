@@ -23,7 +23,7 @@ from ..retrieval.search import passage_text
 from ..taxonomy import classify_topic
 from .chunker import chunk_blocks
 from .extract import Extracted, ExtractionError, detect_format, extract
-from .fetcher import ArchiveFetcher, Fetcher, FetchError, SourceRefused
+from .fetcher import ArchiveFetcher, Fetcher, FetchError, SourceRefused, import_page
 from .metadata import (
     find_effective_date,
     find_issue_date,
@@ -381,11 +381,24 @@ def main() -> None:
     parser.add_argument(
         "--offline", action="store_true", help="rebuild from the local archive, without the network"
     )
+    parser.add_argument(
+        "--import-page",
+        nargs=2,
+        metavar=("URL", "FILE"),
+        help="add a page you saved from your browser; URL must be listed in the sources file",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     migrate()
     specs = load_sources(args.sources)
+    if args.import_page:
+        url, file = args.import_page
+        specs = [s for s in specs if s.url == url]
+        if not specs:
+            parser.error(f"Add this URL to {args.sources} first: {url}")
+        import_page(url, Path(file).read_bytes())
+        args.offline = True
     if args.family:
         specs = [s for s in specs if s.family in args.family]
     run_id = run_ingestion(

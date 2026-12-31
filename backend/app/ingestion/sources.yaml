@@ -3,6 +3,11 @@
 # document in a family replaces the earlier one. Repealed or withdrawn status is
 # read from the notice RBI prints on the page. `date` is only a fallback.
 # RBI's PDF host asks visitors to prove they are human, so only the HTML text is ingested.
+x-notes:
+  consolidated: &consolidated >-
+    RBI's page showed no repeal notice when retrieved, but the consolidated Directions of 28 November 2025
+    say that earlier instructions for commercial banks stand repealed as listed in circular
+    DOR.RRC.REC.302/33-01-010/2025-26. That list is not indexed, so check whether this still applies.
 sources:
   # --- KYC and AML
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566", family: kyc, doc_type: Master Direction, category: KYC & AML, applies_to: Regulated entities}
@@ -15,16 +20,16 @@ sources:
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12586", family: internal-ombudsman, doc_type: Master Direction, category: Customer Protection, applies_to: Regulated entities}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13271", family: internal-ombudsman, doc_type: Master Direction, category: Customer Protection, applies_to: Commercial banks}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140", family: responsible-conduct, doc_type: Master Direction, category: Customer Protection, applies_to: Commercial banks}
-  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11040&Mode=0", family: limited-liability, doc_type: Circular, category: Customer Protection, applies_to: Commercial banks}
-  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12146&Mode=0", family: lockers, doc_type: Circular, category: Customer Protection, applies_to: Banks}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11040&Mode=0", family: limited-liability, doc_type: Circular, category: Customer Protection, applies_to: Commercial banks, note: *consolidated}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12146&Mode=0", family: lockers, doc_type: Circular, category: Customer Protection, applies_to: Banks, note: *consolidated}
 
   # --- Digital and responsible lending
   - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12382&Mode=0", family: digital-lending, doc_type: Circular, category: Digital Lending, applies_to: Regulated entities}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848", family: digital-lending, doc_type: Master Direction, category: Digital Lending, applies_to: Regulated entities}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156", family: credit-facilities, doc_type: Master Direction, category: Credit & Lending, applies_to: Commercial banks}
-  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0", family: key-facts-statement, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities}
-  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12527&Mode=0", family: penal-charges, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities}
-  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12535&Mode=0", family: property-documents, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0", family: key-facts-statement, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities, note: *consolidated}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12527&Mode=0", family: penal-charges, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities, note: *consolidated}
+  - {url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12535&Mode=0", family: property-documents, doc_type: Circular, category: Credit & Lending, applies_to: Regulated entities, note: *consolidated}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10295", family: interest-advances, doc_type: Master Direction, category: Credit & Lending, applies_to: Commercial banks}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13149", family: interest-advances, doc_type: Master Direction, category: Credit & Lending, applies_to: Commercial banks}
   - {url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12713", family: wilful-defaulters, doc_type: Master Direction, category: Credit & Lending, applies_to: Regulated entities}

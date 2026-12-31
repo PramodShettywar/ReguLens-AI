@@ -52,7 +52,7 @@ export function CitationDrawer({ citation: c, onClose }: { citation: Citation; o
       <div className="mb-3 flex flex-wrap gap-2">
         <Tag tone="brand">Official text</Tag>
         <Tag>{c.doc_type}</Tag>
-        <Tag tone={c.is_current ? "good" : "warn"}>{c.is_current ? "Current version" : "Superseded version"}</Tag>
+        <Tag tone={c.is_current ? "good" : "warn"}>{c.is_current ? "Latest indexed version" : "Superseded version"}</Tag>
       </div>
       <p className="text-sm text-muted">{location(c)}</p>
       <blockquote className="official my-4">{c.text}</blockquote>

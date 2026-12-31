@@ -6,7 +6,7 @@ import pytest
 from app.db import session_scope
 from app.ingestion.chunker import chunk_blocks, split_sentences
 from app.ingestion.extract import Block, ExtractionError, detect_format, extract
-from app.ingestion.fetcher import ArchiveFetcher, Fetcher, FetchError
+from app.ingestion.fetcher import ArchiveFetcher, Fetcher, FetchError, import_page
 from app.ingestion.metadata import (
     find_effective_date,
     find_issue_date,
@@ -314,3 +314,19 @@ def test_stray_heading_line_becomes_a_section_label():
         ]
     )
     assert [c.clause for c in chunks] == ["5"]
+
+
+def test_manual_import_uses_the_archive_and_rejects_challenges():
+    url = "https://www.rbi.org.in/Scripts/Saved.aspx?Id=1"
+    import_page(url, LANDING)
+    run_ingestion([SourceSpec(url, "fam")], ArchiveFetcher())
+    with session_scope() as s:
+        assert s.query(Document).one().source_url == url
+    with pytest.raises(FetchError):
+        import_page(url, b"<p>This question is for testing whether you are a human visitor</p>")
+
+
+def test_exception_date_is_not_the_effective_date():
+    text = "These Directions shall come into force immediately except para 6, which starts from November 1, 2025."
+    assert find_effective_date(text) is None
+    assert find_effective_date("shall come into effect from January 1, 2024.") == date(2024, 1, 1)

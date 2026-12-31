@@ -79,7 +79,7 @@ def matching_tier(policy: str, rule: str, kind: str) -> str:
 
     def after_figure(part: str) -> str:
         label = next(q.label for q in quantities(part) if q.kind == kind)
-        return part.split(label, 1)[-1]
+        return " ".join(part.split(label, 1)[-1].split()[:5])  # "for high-risk customers"
 
     # Only the words after each figure count: the first part also carries the sentence's
     # subject, which would otherwise win every comparison.

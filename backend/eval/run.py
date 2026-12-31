@@ -251,7 +251,7 @@ def _negate(text: str) -> str | None:
     return changed if changed != text else None
 
 
-def evaluate_verifier(session: Session, limit: int = 150) -> dict[str, Any]:
+def evaluate_verifier(session: Session, limit: int = 100) -> dict[str, Any]:
     """Feed the verifier true statements and deliberately corrupted ones from the corpus."""
     rng = random.Random(7)
     chunks = list(
@@ -268,7 +268,7 @@ def evaluate_verifier(session: Session, limit: int = 150) -> dict[str, Any]:
         for k in ("true_accepted", "changed_figure_rejected", "negated_rejected", "wrong_source_rejected")
     }
     for i, chunk in enumerate(chunks):
-        if len(tallies["true_accepted"]) >= limit:
+        if all(len(v) >= limit for v in tallies.values()):
             break
         sentences = [
             s
@@ -277,15 +277,20 @@ def evaluate_verifier(session: Session, limit: int = 150) -> dict[str, Any]:
         ]
         if not sentences:
             continue
+
+        def record(key: str, claim: str | None, source: str, expect: bool) -> None:
+            if claim and len(tallies[key]) < limit:
+                tallies[key].append(verify_claim(claim, [source]).supported == expect)
+
         sentence = rng.choice(sentences)
-        tallies["true_accepted"].append(verify_claim(sentence, [chunk.text]).supported)
+        record("true_accepted", sentence, chunk.text, True)
         other = chunks[(i + len(chunks) // 2) % len(chunks)]
         if other.document_id != chunk.document_id and not contains(other.text, sentence):
-            tallies["wrong_source_rejected"].append(not verify_claim(sentence, [other.text]).supported)
-        for key, corrupt in (("changed_figure_rejected", _swap_number), ("negated_rejected", _negate)):
-            candidate = corrupt(sentence)
+            record("wrong_source_rejected", sentence, other.text, False)
+        changed = next((c for s in sentences if (c := _swap_number(s))), None)
+        for key, candidate in (("changed_figure_rejected", changed), ("negated_rejected", _negate(sentence))):
             if candidate and not contains(chunk.text, candidate):
-                tallies[key].append(not verify_claim(candidate, [chunk.text]).supported)
+                record(key, candidate, chunk.text, False)
     return {k: {"cases": len(v), "rate": mean(v)} for k, v in tallies.items()}
 
 

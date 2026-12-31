@@ -66,6 +66,8 @@ def verify_claim(claim: str, sources: list[str]) -> Verdict:
     if overlap < 0.35 or score < 0.5:
         return Verdict(False, score, "cited text does not clearly support this statement")
     closest = (sentences or [joined])[int(np.argmax(cosines))]
-    if bool(_NEGATION.search(claim)) != bool(_NEGATION.search(closest)) and cosine > 0.75:
+    ours, theirs = (len(_NEGATION.findall(t)) for t in (claim, closest))
+    # Near-identical wording should carry the same number of negations, not merely some.
+    if (cosine > 0.75 and bool(ours) != bool(theirs)) or (cosine > 0.9 and ours != theirs):
         return Verdict(False, score, "possible contradiction (negation differs from the source)")
     return Verdict(True, score, "supported by the cited text")

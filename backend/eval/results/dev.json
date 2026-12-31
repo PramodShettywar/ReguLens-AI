@@ -1,0 +1,1146 @@
+{
+  "split": "dev",
+  "mode": "Demo mode (extractive, no LLM)",
+  "embedder": "all-MiniLM-L6-v2",
+  "reranker": "ms-marco-MiniLM-L-6-v2",
+  "threshold": 0.6,
+  "corpus": {
+    "documents": 16,
+    "passages": 1591
+  },
+  "retrieval": {
+    "keyword (BM25)": {
+      "questions": 21,
+      "precision@1": 0.476,
+      "precision@3": 0.238,
+      "precision@5": 0.19,
+      "precision@10": 0.114,
+      "recall@1": 0.476,
+      "recall@3": 0.571,
+      "recall@5": 0.667,
+      "recall@10": 0.762,
+      "document_precision@5": 0.724,
+      "mrr@10": 0.551,
+      "ndcg@10": 0.601,
+      "median_latency_ms": 54
+    },
+    "dense (MiniLM)": {
+      "questions": 21,
+      "precision@1": 0.762,
+      "precision@3": 0.365,
+      "precision@5": 0.238,
+      "precision@10": 0.129,
+      "recall@1": 0.762,
+      "recall@3": 0.905,
+      "recall@5": 0.905,
+      "recall@10": 0.905,
+      "document_precision@5": 0.81,
+      "mrr@10": 0.817,
+      "ndcg@10": 0.84,
+      "median_latency_ms": 56
+    },
+    "hybrid": {
+      "questions": 21,
+      "precision@1": 0.667,
+      "precision@3": 0.365,
+      "precision@5": 0.238,
+      "precision@10": 0.129,
+      "recall@1": 0.667,
+      "recall@3": 0.905,
+      "recall@5": 0.905,
+      "recall@10": 0.905,
+      "document_precision@5": 0.81,
+      "mrr@10": 0.778,
+      "ndcg@10": 0.811,
+      "median_latency_ms": 60
+    },
+    "hybrid + reranker": {
+      "questions": 21,
+      "precision@1": 0.762,
+      "precision@3": 0.365,
+      "precision@5": 0.238,
+      "precision@10": 0.133,
+      "recall@1": 0.762,
+      "recall@3": 0.905,
+      "recall@5": 0.905,
+      "recall@10": 0.905,
+      "document_precision@5": 0.838,
+      "mrr@10": 0.817,
+      "ndcg@10": 0.84,
+      "median_latency_ms": 574
+    }
+  },
+  "answers": {
+    "summary": {
+      "questions_with_an_answer": 25,
+      "answered": 19,
+      "wrongly_refused": 6,
+      "claims": 68,
+      "citation_accuracy_document": 0.868,
+      "citation_accuracy_passage": 0.529,
+      "citation_resolves_to_source": 1.0,
+      "faithfulness_verbatim": 1.0,
+      "unsupported_claim_rate": 0.0,
+      "answer_contains_expected_passage": 0.76,
+      "first_statement_correct": 0.68,
+      "answer_relevance_cosine": 0.66,
+      "out_of_kb_questions": 8,
+      "out_of_kb_refused": 1.0,
+      "median_latency_ms": 1037
+    },
+    "records": [
+      {
+        "id": "q01",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 1.0,
+        "duration_ms": 1460,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.772,
+        "removed": 0
+      },
+      {
+        "id": "q03",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.999,
+        "duration_ms": 1004,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.714,
+        "removed": 0
+      },
+      {
+        "id": "q05",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 1.0,
+        "duration_ms": 1162,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.779,
+        "removed": 0
+      },
+      {
+        "id": "q07",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.705,
+        "duration_ms": 949,
+        "claims": 2,
+        "citation_document": [
+          true,
+          false
+        ],
+        "citation_passage": [
+          true,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.588,
+        "removed": 0
+      },
+      {
+        "id": "q09",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.998,
+        "duration_ms": 870,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.751,
+        "removed": 0
+      },
+      {
+        "id": "q11",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 1.0,
+        "duration_ms": 1037,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.752,
+        "removed": 0
+      },
+      {
+        "id": "q13",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 1.0,
+        "duration_ms": 899,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.704,
+        "removed": 0
+      },
+      {
+        "id": "q15",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.999,
+        "duration_ms": 950,
+        "claims": 4,
+        "citation_document": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.659,
+        "removed": 0
+      },
+      {
+        "id": "q17",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 1.0,
+        "duration_ms": 1055,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": false,
+        "relevance_cosine": 0.563,
+        "removed": 0
+      },
+      {
+        "id": "q19",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.997,
+        "duration_ms": 903,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          false,
+          true,
+          true
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.715,
+        "removed": 0
+      },
+      {
+        "id": "q21",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.999,
+        "duration_ms": 683,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.791,
+        "removed": 0
+      },
+      {
+        "id": "q23",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.954,
+        "duration_ms": 768,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.741,
+        "removed": 0
+      },
+      {
+        "id": "q25",
+        "type": "lookup",
+        "status": "answered",
+        "strength": 0.998,
+        "duration_ms": 814,
+        "claims": 1,
+        "citation_document": [
+          true
+        ],
+        "citation_passage": [
+          true
+        ],
+        "citation_resolves": [
+          true
+        ],
+        "verbatim": [
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.823,
+        "removed": 0
+      },
+      {
+        "id": "q27",
+        "type": "paraphrase",
+        "status": "insufficient_evidence",
+        "strength": 0.1,
+        "duration_ms": 1035
+      },
+      {
+        "id": "q29",
+        "type": "paraphrase",
+        "status": "answered",
+        "strength": 0.996,
+        "duration_ms": 859,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "citation_passage": [
+          false,
+          true,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": false,
+        "relevance_cosine": 0.65,
+        "removed": 0
+      },
+      {
+        "id": "q31",
+        "type": "paraphrase",
+        "status": "insufficient_evidence",
+        "strength": 0.104,
+        "duration_ms": 1170
+      },
+      {
+        "id": "q33",
+        "type": "paraphrase",
+        "status": "insufficient_evidence",
+        "strength": 0.331,
+        "duration_ms": 1046
+      },
+      {
+        "id": "q35",
+        "type": "paraphrase",
+        "status": "insufficient_evidence",
+        "strength": 0.134,
+        "duration_ms": 1469
+      },
+      {
+        "id": "q37",
+        "type": "paraphrase",
+        "status": "answered",
+        "strength": 0.742,
+        "duration_ms": 568,
+        "claims": 1,
+        "citation_document": [
+          true
+        ],
+        "citation_passage": [
+          true
+        ],
+        "citation_resolves": [
+          true
+        ],
+        "verbatim": [
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.653,
+        "removed": 0
+      },
+      {
+        "id": "q39",
+        "type": "paraphrase",
+        "status": "insufficient_evidence",
+        "strength": 0.103,
+        "duration_ms": 1133
+      },
+      {
+        "id": "q41",
+        "type": "paraphrase",
+        "status": "insufficient_evidence",
+        "strength": 0.161,
+        "duration_ms": 1172
+      },
+      {
+        "id": "q43",
+        "type": "followup",
+        "status": "answered",
+        "strength": 0.993,
+        "duration_ms": 750,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.376,
+        "removed": 0
+      },
+      {
+        "id": "q45",
+        "type": "followup",
+        "status": "answered",
+        "strength": 0.995,
+        "duration_ms": 858,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.332,
+        "removed": 0
+      },
+      {
+        "id": "q47",
+        "type": "conflict",
+        "status": "answered",
+        "strength": 0.985,
+        "duration_ms": 732,
+        "claims": 4,
+        "citation_document": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.438,
+        "removed": 0
+      },
+      {
+        "id": "q49",
+        "type": "conflict",
+        "status": "answered",
+        "strength": 1.0,
+        "duration_ms": 832,
+        "claims": 4,
+        "citation_document": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "citation_passage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "citation_resolves": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "verbatim": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "facts_found": [
+          true
+        ],
+        "first_claim_correct": true,
+        "relevance_cosine": 0.738,
+        "removed": 0
+      },
+      {
+        "id": "q51",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.101,
+        "duration_ms": 1192
+      },
+      {
+        "id": "q53",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.101,
+        "duration_ms": 1305
+      },
+      {
+        "id": "q55",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.1,
+        "duration_ms": 1069
+      },
+      {
+        "id": "q57",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.565,
+        "duration_ms": 1053
+      },
+      {
+        "id": "q59",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.428,
+        "duration_ms": 1181
+      },
+      {
+        "id": "q61",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.1,
+        "duration_ms": 1160
+      },
+      {
+        "id": "q63",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.105,
+        "duration_ms": 1215
+      },
+      {
+        "id": "q65",
+        "type": "out_of_kb",
+        "status": "insufficient_evidence",
+        "strength": 0.11,
+        "duration_ms": 1083
+      }
+    ]
+  },
+  "verifier": {
+    "true_accepted": {
+      "cases": 100,
+      "rate": 1.0
+    },
+    "changed_figure_rejected": {
+      "cases": 58,
+      "rate": 1.0
+    },
+    "negated_rejected": {
+      "cases": 100,
+      "rate": 0.97
+    },
+    "wrong_source_rejected": {
+      "cases": 100,
+      "rate": 1.0
+    }
+  },
+  "gap_analysis": {
+    "statements": 17,
+    "acceptable_label": 1.0,
+    "planted_gaps": 6,
+    "planted_gaps_found": 1.0,
+    "gap_precision": 1.0,
+    "gaps_wrongly_called_compliant": 0,
+    "rows": [
+      {
+        "statement": "every three years for high-risk",
+        "expected": [
+          "Potential gap"
+        ],
+        "got": "Potential gap",
+        "ok": true,
+        "provision": "However, the bank shall carry out periodic updation at least once in every two years for high-risk customers, once in every eight years for medium risk customers and once in every 10 years for low-risk customers from the date of opening of the account / last KYC updation."
+      },
+      {
+        "statement": "every eight years for medium-risk",
+        "expected": [
+          "Potentially compliant",
+          "Needs human review"
+        ],
+        "got": "Potentially compliant",
+        "ok": true,
+        "provision": "However, the bank shall carry out periodic updation at least once in every two years for high-risk customers, once in every eight years for medium risk customers and once in every 10 years for low-risk customers from the date of opening of the account / last KYC updation."
+      },
+      {
+        "statement": "three advance intimations",
+        "expected": [
+          "Potentially compliant",
+          "Needs human review"
+        ],
+        "got": "Potentially compliant",
+        "ok": true,
+        "provision": "(7) Due Notices for Periodic Updation of KYC: The bank shall intimate its customers, in advance, to update their KYC. Prior to the due date of periodic updation of KYC, the bank shall give at least three advance intimations, including at least one intimation by letter, at appropriate intervals to it"
+      },
+      {
+        "statement": "three years after the business relationship",
+        "expected": [
+          "Potential gap"
+        ],
+        "got": "Potential gap",
+        "ok": true,
+        "provision": "(2) preserve the records pertaining to the identification of the customers and their addresses, obtained while opening the account and during the course of business relationship, for at least five years after the business relationship has ended;"
+      },
+      {
+        "statement": "five years from the date of transaction",
+        "expected": [
+          "Potentially compliant"
+        ],
+        "got": "Potentially compliant",
+        "ok": true,
+        "provision": "(1) maintain all necessary records of transactions between the bank and the customer, both domestic and international, for at least five years from the date of transaction;"
+      },
+      {
+        "statement": "Registry within 30 days",
+        "expected": [
+          "Potential gap"
+        ],
+        "got": "Potential gap",
+        "ok": true,
+        "provision": "(2) In terms of provision of Rule 9(1A) of the PML Rules, the bank shall capture customer\u2019s KYC records and upload onto CKYCR within 10 days of commencement of an account-based relationship with the customer."
+      },
+      {
+        "statement": "may identify the beneficial owner",
+        "expected": [
+          "Potential gap",
+          "Needs human review"
+        ],
+        "got": "Needs human review",
+        "ok": true,
+        "provision": "(c) Determining whether a customer is acting on behalf of a beneficial owner, and identifying the beneficial owner and taking all steps to verify the identity of the beneficial owner, using reliable and independent sources of identification."
+      },
+      {
+        "statement": "anonymous or fictitious",
+        "expected": [
+          "Potentially compliant",
+          "Needs human review"
+        ],
+        "got": "Needs human review",
+        "ok": true,
+        "provision": "268. If the prospective customer chooses not to avail the nomination facility despite being fully informed, a bank shall proceed to open the deposit account without imposing any restrictions, if otherwise found eligible, after obtaining a written declaration from the individual confirming that she /"
+      },
+      {
+        "statement": "concurrent audit",
+        "expected": [
+          "Potentially compliant",
+          "Needs human review"
+        ],
+        "got": "Needs human review",
+        "ok": true,
+        "provision": "(iv) The bank shall reject the account opening process if it observes any prompting at the customer end."
+      },
+      {
+        "statement": "parking",
+        "expected": [
+          "Insufficient evidence"
+        ],
+        "got": "Insufficient evidence",
+        "ok": true,
+        "provision": ""
+      },
+      {
+        "statement": "zero liability",
+        "expected": [
+          "Potentially compliant",
+          "Needs human review"
+        ],
+        "got": "Potentially compliant",
+        "ok": true,
+        "provision": "Third party breach where the deficiency lies neither with the bank nor with the customer but lies elsewhere in the system, and the customer notifies the bank within three working days of receiving the communication from the bank regarding the unauthorised transaction."
+      },
+      {
+        "statement": "within 20 working days",
+        "expected": [
+          "Potential gap"
+        ],
+        "got": "Potential gap",
+        "ok": true,
+        "provision": "72. On being notified by the customer, the bank shall credit (shadow reversal) the amount involved in the unauthorised electronic transaction to the customer\u2019s account within 10 working days from the date of such notification by the customer (without waiting for settlement of insurance claim, if any"
+      },
+      {
+        "statement": "within 60 days",
+        "expected": [
+          "Potentially compliant"
+        ],
+        "got": "Potentially compliant",
+        "ok": true,
+        "provision": "a complaint is resolved and liability of the customer, if any, established within such time, as may be specified in the bank\u2019s Board approved policy, but not exceeding 90 days from the date of receipt of the complaint, and the customer is compensated as per provisions of paragraphs 6 to 9 above;"
+      },
+      {
+        "statement": "burden of proving",
+        "expected": [
+          "Potentially compliant",
+          "Needs human review"
+        ],
+        "got": "Potentially compliant",
+        "ok": true,
+        "provision": "12. The burden of proving customer liability in case of unauthorised electronic banking transactions shall lie on the bank."
+      },
+      {
+        "statement": "not less than two years",
+        "expected": [
+          "Potential gap"
+        ],
+        "got": "Potential gap",
+        "ok": true,
+        "provision": "(4) The tenure of the IO / Dy. IO in the bank shall be a fixed term of not less than three years."
+      },
+      {
+        "statement": "within 45 days",
+        "expected": [
+          "Potential gap"
+        ],
+        "got": "Potential gap",
+        "ok": true,
+        "provision": "(9) The bank shall ensure that the final decision is communicated to the complainant within a period of 30 days from the date of receipt of complaint by the bank."
+      },
+      {
+        "statement": "cafeteria",
+        "expected": [
+          "Insufficient evidence"
+        ],
+        "got": "Insufficient evidence",
+        "ok": true,
+        "provision": ""
+      }
+    ]
+  },
+  "extraction": {
+    "documents": 16,
+    "with_title": 16,
+    "with_publication_date": 16,
+    "with_reference_number": 13,
+    "with_effective_date": 5,
+    "word_precision_against_page": 1.0,
+    "word_recall_against_page": 0.991,
+    "lowest_recall": [
+      {
+        "title": "Reserve Bank - Integrated Ombudsman Scheme, 2026",
+        "precision": 1.0,
+        "recall": 0.92,
+        "f1": 0.958
+      },
+      {
+        "title": "RBI issues Reserve Bank - Integrated Ombudsman Scheme, 2026",
+        "precision": 1.0,
+        "recall": 0.986,
+        "f1": 0.993
+      },
+      {
+        "title": "Master Direction - Know Your Customer (KYC) Direction, 2016",
+        "precision": 1.0,
+        "recall": 0.991,
+        "f1": 0.996
+      }
+    ]
+  },
+  "calibration": [
+    {
+      "threshold": 0.1,
+      "in_kb_answered": 1.0,
+      "out_of_kb_refused": 0.0
+    },
+    {
+      "threshold": 0.2,
+      "in_kb_answered": 0.8,
+      "out_of_kb_refused": 0.75
+    },
+    {
+      "threshold": 0.3,
+      "in_kb_answered": 0.8,
+      "out_of_kb_refused": 0.75
+    },
+    {
+      "threshold": 0.4,
+      "in_kb_answered": 0.76,
+      "out_of_kb_refused": 0.75
+    },
+    {
+      "threshold": 0.5,
+      "in_kb_answered": 0.76,
+      "out_of_kb_refused": 0.875
+    },
+    {
+      "threshold": 0.6,
+      "in_kb_answered": 0.76,
+      "out_of_kb_refused": 1.0
+    },
+    {
+      "threshold": 0.7,
+      "in_kb_answered": 0.76,
+      "out_of_kb_refused": 1.0
+    },
+    {
+      "threshold": 0.8,
+      "in_kb_answered": 0.68,
+      "out_of_kb_refused": 1.0
+    },
+    {
+      "threshold": 0.9,
+      "in_kb_answered": 0.68,
+      "out_of_kb_refused": 1.0
+    }
+  ]
+}

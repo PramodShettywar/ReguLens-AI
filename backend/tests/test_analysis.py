@@ -305,3 +305,6 @@ def test_tiered_limits_are_compared_with_their_own_tier():
     assert label("update once in every eight years for high-risk customers") == GAP
     assert label("update once in every eight years for medium-risk customers") == COMPLIANT
     assert label("update once in every eight years") == REVIEW
+    # Words long after a figure must not decide the tier.
+    rule += " from the date of opening of the account / last KYC updation"
+    assert label("carry out periodic updation of KYC every three years for high-risk customers") == GAP

@@ -28,8 +28,8 @@ from .state import Assessment, Context, Research, State, Understanding
 
 MAX_RETRIEVALS = 2
 MAX_RESEARCH_ROUNDS = 2
-# Below these the evidence is treated as not answering the question (calibrated in eval/).
-STRENGTH_THRESHOLD = {"cross-encoder": 0.30, "feature": 0.50}
+# Below these the evidence is treated as not answering the question (set on the dev split in eval/).
+STRENGTH_THRESHOLD = {"cross-encoder": 0.60, "feature": 0.50}
 
 DISCLAIMER = (
     "Research aid only, not legal advice or a compliance determination. "

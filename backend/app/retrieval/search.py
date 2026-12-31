@@ -38,7 +38,7 @@ class RetrievalConfig(BaseModel):
     mode: str = Field("hybrid", pattern="^(hybrid|dense|keyword)$")
     top_k: int = Field(6, ge=1, le=20)
     candidates: int = Field(30, ge=10, le=100)
-    dense_weight: float = Field(0.5, ge=0, le=1)
+    dense_weight: float = Field(0.8, ge=0, le=1)
     rerank: bool = True
     max_per_document: int = Field(4, ge=1, le=20)
 

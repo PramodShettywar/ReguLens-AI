@@ -26,13 +26,13 @@ export default function DashboardPage() {
       <>
         <PageHeader title="Executive dashboard" />
         <Empty title="No regulations are indexed yet">
-          Start an ingestion run in <Link className="text-brand underline" to="/settings">Settings</Link> to fetch the official RBI documents.
+          Load the official RBI documents from <Link className="text-brand underline" to="/settings">Settings</Link>.
         </Empty>
       </>
     );
   const stats: [string, number, string][] = [
     ["Documents indexed", t.documents, `${t.current} latest, ${t.documents - t.current} superseded`],
-    ["Searchable passages", t.passages, `from ${t.pages.toLocaleString("en-IN")} PDF pages`],
+    ["Searchable passages", t.passages, t.pages ? `including ${t.pages} PDF pages` : `across ${data.by_category.length} topics`],
     ["Version pairs", t.version_pairs, "ready to compare"],
     ["Questions asked", t.questions, "in your workspace"],
   ];

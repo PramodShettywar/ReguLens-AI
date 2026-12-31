@@ -98,6 +98,9 @@ class ArchiveFetcher:
     def __init__(self) -> None:
         self._index = _read_index()
 
+    def __contains__(self, url: str) -> bool:
+        return url in self._index
+
     def close(self) -> None:
         pass
 

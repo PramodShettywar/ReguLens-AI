@@ -30,7 +30,9 @@ export default function SettingsPage({ onSaved }: { onSaved: () => void }) {
   const [form, setForm] = useState<AppSettings | null>(null);
   const [key, setKey] = useState(apiKey.get());
   const [message, setMessage] = useState<{ tone: Tone; text: string } | null>(null);
-  useEffect(() => setForm(loaded.data), [loaded.data]);
+  useEffect(() => {
+    void setForm(loaded.data);
+  }, [loaded.data]);
 
   const latest = runs.data?.runs[0];
   const running = latest?.status === "running";
@@ -57,10 +59,10 @@ export default function SettingsPage({ onSaved }: { onSaved: () => void }) {
       setMessage({ tone: "bad", text: errorText(e) });
     }
   };
-  const ingest = async () => {
+  const ingest = async (offline: boolean) => {
     setMessage(null);
     try {
-      await api.post("/ingestion/run", {});
+      await api.post("/ingestion/run", { offline });
       runs.reload();
     } catch (e) {
       setMessage({ tone: "bad", text: errorText(e) });
@@ -143,9 +145,19 @@ export default function SettingsPage({ onSaved }: { onSaved: () => void }) {
         <Section title="Document ingestion" note={runs.data ? `${runs.data.sources} curated official sources. Unchanged documents are skipped.` : undefined}>
           {runs.error && <Notice tone="bad">{runs.error}</Notice>}
           {admin && (
-            <button className="btn btn-quiet" disabled={running} onClick={ingest}>
-              {running ? "Ingestion running…" : "Check RBI for new documents"}
-            </button>
+            <>
+              <div className="flex flex-wrap gap-2">
+                <button className="btn btn-primary" disabled={running} onClick={() => ingest(true)}>
+                  {running ? "Ingestion running…" : "Load saved copies"}
+                </button>
+                <button className="btn btn-quiet" disabled={running} onClick={() => ingest(false)}>
+                  Check rbi.org.in
+                </button>
+              </div>
+              <Notice>
+                Saved copies are read from data/archive without using the network. rbi.org.in may refuse automated visits. A check stops at the first refusal, and pages saved from your own browser can be imported instead.
+              </Notice>
+            </>
           )}
           {latest ? (
             <div>
@@ -172,7 +184,7 @@ export default function SettingsPage({ onSaved }: { onSaved: () => void }) {
         <Section title="Access key" note="Needed only when the server has REGULENS_API_KEYS set. Kept for this browser tab.">
           <div className="flex gap-2">
             <input type="password" autoComplete="off" aria-label="API key" className="field" value={key} onChange={(e) => setKey(e.target.value)} />
-            <button className="btn btn-quiet" onClick={saveKey}>
+            <button className="btn btn-quiet shrink-0" onClick={saveKey}>
               Use key
             </button>
           </div>

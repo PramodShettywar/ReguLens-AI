@@ -10,8 +10,8 @@ import type { Answer, Citation, Dashboard } from "../lib/types";
 export const SAMPLES = [
   "How often must KYC be updated for high-risk, medium-risk and low-risk customers?",
   "What is a customer's liability for an unauthorised electronic transaction reported within three days?",
-  "What must a Key Fact Statement contain for a digital loan?",
-  "What changed between the old and new fraud risk management directions?",
+  "Within how many days must KYC records be uploaded to CKYCR?",
+  "What changed between the old and new Internal Ombudsman directions?",
 ];
 
 interface Turn {
@@ -63,7 +63,9 @@ export default function Assistant() {
     // Only on first render: later changes come from this component itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [turns.length, busy]);
+  useEffect(() => {
+    void end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [turns.length, busy]);
 
   const reset = () => {
     setConversationId("");
@@ -118,7 +120,7 @@ export default function Assistant() {
       >
         Every statement is tied to a passage in an official document. If the evidence is missing, the assistant says so.
       </PageHeader>
-      <div className="grid gap-6 lg:grid-cols-[1fr_220px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_220px]">
         <div className="min-w-0">
           {loadError && <Notice tone="bad">{loadError}</Notice>}
           {!turns.length && (
@@ -173,7 +175,7 @@ export default function Assistant() {
             </div>
           </form>
         </div>
-        <aside>
+        <aside className="min-w-0">
           <h2 className="mb-2 text-sm font-semibold">Conversations</h2>
           {conversations.data?.length ? (
             <ul className="space-y-1">

@@ -55,6 +55,7 @@ class SettingsUpdate(BaseModel):
 
 class IngestRequest(BaseModel):
     families: list[str] | None = None
+    offline: bool = False  # load the saved copies in data/archive instead of contacting RBI
 
 
 def iso(value: datetime | None) -> str | None:

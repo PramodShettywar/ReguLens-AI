@@ -6,4 +6,5 @@ class ResizeObserverStub {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
-Element.prototype.scrollIntoView = () => {};
+// Browsers return a promise here, which an effect must not return as its clean-up.
+Element.prototype.scrollIntoView = () => Promise.resolve() as unknown as void;

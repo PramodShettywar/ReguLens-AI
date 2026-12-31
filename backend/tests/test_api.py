@@ -1,15 +1,19 @@
 import csv
 import io
+import time
 
 import pymupdf
 import pytest
 
 from app.config import get_settings
+from app.ingestion.fetcher import import_page
+from app.ingestion.pipeline import load_sources
 from app.main import app
 from app.security import limiter
 
 from .conftest import make_pdf
 from .test_analysis import POLICY
+from .test_ingestion import LANDING
 
 
 def upload(client, data=POLICY, name="policy.md", **kw):
@@ -21,7 +25,13 @@ def test_dashboard_counts_match_database(client, corpus):
     assert d["totals"]["documents"] == 3 and d["totals"]["current"] == 2
     assert d["totals"]["version_pairs"] == 1
     assert sum(c["count"] for c in d["by_category"]) == 3
-    assert {y["name"]: y["count"] for y in d["by_year"]} == {"2020": 1, "2021": 1, "2024": 1}
+    assert {y["name"]: y["count"] for y in d["by_year"]} == {
+        "2020": 1,
+        "2021": 1,
+        "2022": 0,
+        "2023": 0,
+        "2024": 1,
+    }
 
 
 def test_dashboard_on_empty_database(client):
@@ -201,3 +211,18 @@ def test_openapi_lists_every_feature(client):
         "/api/ingestion/run",
     ):
         assert p in paths
+
+
+def test_saved_copies_load_through_the_api_without_the_network(client, monkeypatch):
+    spec = load_sources()[0]
+    monkeypatch.setattr("app.ingestion.pipeline.Fetcher", lambda: pytest.fail("the network was used"))
+    r = client.post("/api/ingestion/run", json={"offline": True})
+    assert r.status_code == 409 and "data/archive" in r.json()["detail"]
+    import_page(spec.url, LANDING)
+    assert client.post("/api/ingestion/run", json={"offline": True}).json()["sources"] == 1
+    for _ in range(100):
+        run = client.get("/api/ingestion/runs").json()["runs"][0]
+        if run["status"] != "running":
+            break
+        time.sleep(0.05)
+    assert run["counts"].get("new") == 1, run

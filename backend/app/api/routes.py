@@ -16,6 +16,7 @@ from ..agents.graph import run_graph
 from ..config import get_settings
 from ..db import get_session, session_scope
 from ..ingestion.extract import ExtractionError, detect_format, extract
+from ..ingestion.fetcher import ArchiveFetcher
 from ..ingestion.pipeline import create_run, load_sources, run_ingestion, store_raw, text_hash
 from ..llm.providers import LLMConfig, load_llm_config, provider_status
 from ..models import (
@@ -84,6 +85,9 @@ def dashboard(session: Session = Depends(get_session), user: User = Depends(curr
     for d in session.scalars(select(Document.publication_date).where(official)):
         key = str(d.year) if d else "Undated"
         years[key] = years.get(key, 0) + 1
+    numbered = [int(y) for y in years if y.isdigit()]
+    for year in range(min(numbered, default=0), max(numbered, default=-1) + 1):
+        years.setdefault(str(year), 0)  # keep the time axis even
     families = (
         select(Document.family_key).where(official).group_by(Document.family_key).having(func.count() > 1)
     )
@@ -588,18 +592,25 @@ def start_ingestion(
     specs = load_sources()
     if body.families:
         specs = [s for s in specs if s.family in body.families]
+    archive = ArchiveFetcher() if body.offline else None
+    if archive:
+        specs = [s for s in specs if s.url in archive]
+        if not specs:
+            raise HTTPException(
+                409, "No saved copies were found in data/archive. See the README for how to add them."
+            )
     if not specs:
         raise HTTPException(422, "No sources matched")
     if not _ingest_lock.acquire(blocking=False):
         raise HTTPException(409, "An ingestion run is already in progress")
     try:
-        audit(session, user, "ingestion.start", sources=len(specs))
+        audit(session, user, "ingestion.start", sources=len(specs), offline=body.offline)
         session.commit()
         run_id = create_run()
 
         def work() -> None:
             try:
-                run_ingestion(specs, run_id=run_id)
+                run_ingestion(specs, fetcher=archive, run_id=run_id, force=body.offline)
             finally:
                 _ingest_lock.release()
 
